@@ -335,6 +335,9 @@ export function XmppChatProvider({ children }: { children: ReactNode }) {
   // 聊天双后端：self=自建（默认）/ xmpp=neko；切换由服务端保存 User.chatBackend 后重连生效
   const [chatBackend, setChatBackendState] = useState<'self' | 'xmpp'>('self')
   const [xmppAvailable, setXmppAvailable] = useState(false)
+  // 后端切换计数：切换后必须重连，且不能依赖本地 chatBackend 状态
+  // （XMPP 掉线时 bootstrap 失败，本地状态可能还停在默认的 self，比较会吞掉切换）
+  const [backendEpoch, setBackendEpoch] = useState(0)
 
   // === 可变状态（事件回调里读，避免闭包过期）===
   const viewRef = useRef<ViewState>({ domain: '', mucDomain: '', self: null })
@@ -1077,6 +1080,27 @@ export function XmppChatProvider({ children }: { children: ReactNode }) {
     setTransport('polling')
   }, [])
 
+  // 后端选择与 XMPP 可用性独立于 neko 探测：XMPP 服务掉线时 bootstrap/state 一定失败，
+  // 只靠它们同步会让聊天设置误显示「自建」并隐藏切换入口，用户就无法切回自建聊天。
+  // 服务端这个端点在 XMPP 不可用时照常返回（直接读 User.chatBackend + 配置）。
+  useEffect(() => {
+    if (!userId || !chatEnabled) return
+    let disposed = false
+    void api
+      .get<{ backend?: 'self' | 'xmpp'; xmppAvailable?: boolean }>('/chat/xmpp/backend')
+      .then((data) => {
+        if (disposed || !data) return
+        setXmppAvailable(!!data.xmppAvailable)
+        if (data.backend === 'self' || data.backend === 'xmpp') setChatBackendState(data.backend)
+      })
+      .catch(() => {
+        // 探测失败不影响正常连接流程
+      })
+    return () => {
+      disposed = true
+    }
+  }, [userId, chatEnabled])
+
   useEffect(() => {
     if (!userId || !chatEnabled) {
       resetState()
@@ -1316,12 +1340,13 @@ export function XmppChatProvider({ children }: { children: ReactNode }) {
       clientRef.current = null
       if (client) client.close()
     }
-    // 依赖全部是稳定回调；userId 变化时才重建连接
+    // 依赖全部是稳定回调；userId / 后端变化或主动切换（backendEpoch）时重建连接
   }, [
     userId,
     chatEnabled,
     realtimeEnabled,
     chatBackend,
+    backendEpoch,
     applyView,
     ensureLoaded,
     ensurePreviews,
@@ -1793,15 +1818,20 @@ export function XmppChatProvider({ children }: { children: ReactNode }) {
 
   const setChatBackend = useCallback(
     async (backend: 'self' | 'xmpp') => {
-      if (backend === chatBackend) return
-      const data = await api.put<{ ok: boolean; backend: 'self' | 'xmpp' }>(
+      // 不拿本地 chatBackend 做短路：XMPP 掉线时本地状态可能仍是默认的 self，
+      // 而服务端保存的是 xmpp——短路会让「切回自建」根本不发请求。
+      const data = await api.put<{ ok: boolean; backend: 'self' | 'xmpp'; xmppAvailable?: boolean }>(
         '/chat/xmpp/backend',
         { backend },
       )
-      // 状态变化触发重连 effect：重新 bootstrap（读取新后端的数据）
-      setChatBackendState(data.backend ?? backend)
+      const next: 'self' | 'xmpp' = data.backend === 'xmpp' ? 'xmpp' : 'self'
+      setChatBackendState(next)
+      if (typeof data.xmppAvailable === 'boolean') setXmppAvailable(data.xmppAvailable)
+      // 无条件重连：即使是「本地状态未变」的场景（掉线兜底切换），
+      // 也要重新 bootstrap 读取新后端的会话数据。
+      setBackendEpoch((epoch) => epoch + 1)
     },
-    [chatBackend],
+    [],
   )
 
   const loadMoreFor = useCallback(

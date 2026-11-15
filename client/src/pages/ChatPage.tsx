@@ -109,9 +109,13 @@ export default function ChatPage() {
   const [backendBusy, setBackendBusy] = useState(false)
   const [announcementDialogOpen, setAnnouncementDialogOpen] = useState(false)
 
-  /** 切换聊天后端（自建 ↔ XMPP）；成功后数据层自动重连到新后端 */
+  /**
+   * 切换聊天后端（自建 ↔ XMPP）；成功后数据层自动重连到新后端。
+   * 不按本地 chatBackend 短路：XMPP 掉线时本地状态不可信（可能是默认的 self），
+   * 短路会让「切回自建」根本不发请求。
+   */
   const handleChatBackend = async (backend: 'self' | 'xmpp') => {
-    if (backendBusy || backend === chatBackend) return
+    if (backendBusy) return
     setBackendBusy(true)
     try {
       await setChatBackend(backend)
@@ -458,7 +462,10 @@ export default function ChatPage() {
       )}
       {!actionError && connectionError && (
         <div className="gh-chat-banner gh-chat-banner--error" role="alert">
-          <span>{connectionError}</span>
+          <span>
+            {connectionError}
+            {chatBackend === 'xmpp' ? '（XMPP 服务不可用时，可在「聊天设置」里切回自建聊天）' : ''}
+          </span>
         </div>
       )}
 
@@ -529,7 +536,8 @@ export default function ChatPage() {
                         <span className="gh-chat-settings-copy">
                           <span className="gh-chat-settings-label">聊天服务</span>
                           <span className="gh-chat-settings-hint">
-                            自建：消息存站点数据库（默认）。XMPP：独立聊天服务，显示它上面的历史消息；两侧消息互不相通，可随时切回。
+                            自建：消息存站点数据库（默认）。XMPP：独立聊天服务，显示它上面的历史消息；
+                            两侧消息互不相通，可随时切回。XMPP 服务不可用时，切回「自建」即可恢复聊天。
                           </span>
                         </span>
                         <div className="gh-chat-backend-switch" role="radiogroup" aria-label="聊天服务">
