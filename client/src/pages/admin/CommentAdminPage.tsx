@@ -298,5 +298,5 @@ export function ContentCommentsPanel() {
   )
 }
 
-// 兼容默认导出（原独立页面入口，现作为「内容管理-评论」Tab嵌入 Tab 容器）
+// 独立评论管理页面入口
 export default ContentCommentsPanel

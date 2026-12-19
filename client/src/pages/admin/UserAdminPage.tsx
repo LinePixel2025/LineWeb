@@ -482,5 +482,5 @@ export function UsersPanel() {
   )
 }
 
-// 兼容默认导出（原独立页面入口，现作为「用户与设备-用户」Tab嵌入 Tab 容器）
+// 独立用户管理页面入口
 export default UsersPanel

@@ -7,63 +7,23 @@ import { AdminCapabilityRoute } from './Guards'
 import { canAccessAdminPath } from '../lib/permissions'
 import { FEATURE_KEYS, type FeatureKey } from '../lib/features'
 import api from '../lib/api'
-import Icon, { type IconName } from './ui/Icon'
+import Icon from './ui/Icon'
 import { onMediaQueryChange } from '../lib/mediaQuery'
+import {
+  ADMIN_NAV_SECTIONS,
+  isAdminNavItemActive,
+} from '../lib/adminNavigation'
 
-/** 导航项可见性由 lib/permissions.ts 的 ADMIN_ROUTE_CAPABILITIES 决定（与路由守卫同源）；
- * 分组仅影响侧边栏展示，能力过滤与守卫仍按 path 单项判定 */
-interface AdminNavItem { path: string; label: string; icon: IconName; showPendingBadge?: boolean }
-
-const adminNavSections: { title: string; items: AdminNavItem[] }[] = [
-  {
-    title: '内容',
-    items: [
-      { path: '/admin', label: '内容管理', icon: 'book' },
-    ],
-  },
-  {
-    title: '用户',
-    items: [
-      { path: '/admin/users', label: '用户与设备', icon: 'users', showPendingBadge: true },
-      { path: '/admin/chat', label: '聊天治理', icon: 'message' },
-    ],
-  },
-  {
-    title: 'AI',
-    items: [
-      { path: '/admin/ai', label: 'AI 设置', icon: 'sparkles' },
-    ],
-  },
-  {
-    title: '运营',
-    items: [
-      { path: '/admin/points', label: '积分体系', icon: 'coin' },
-      { path: '/admin/crisis', label: 'Lineweb 危机', icon: 'wallet' },
-      { path: '/admin/company', label: '公司', icon: 'users' },
-    ],
-  },
-  {
-    title: '平台',
-    items: [
-      { path: '/admin/features', label: '功能开关', icon: 'toggles' },
-      { path: '/admin/apps', label: '统一登录与授权', icon: 'shield' },
-      { path: '/admin/proxy', label: '网页反代', icon: 'globe' },
-      { path: '/admin/api', label: 'API 接入', icon: 'api' },
-    ],
-  },
-]
-
-/** 顶栏页面标题：编辑器/个人空间等非导航路由显式映射，其余按导航项匹配 */
+/** 顶栏页面标题：编辑器路由显式映射，其余按导航项匹配。 */
 function pageTitleForPathname(pathname: string): string {
   if (pathname === '/admin/new') return '写文章'
   if (pathname.startsWith('/admin/edit/')) return '编辑文章'
   if (pathname === '/admin/pages/new') return '新建页面'
   if (/^\/admin\/pages\/\d+\/edit$/.test(pathname)) return '编辑页面'
   if (pathname === '/personal-space') return '个人空间'
-  for (const section of adminNavSections) {
+  for (const section of ADMIN_NAV_SECTIONS) {
     for (const item of section.items) {
-      const matched = item.path === '/admin' ? pathname === '/admin' : pathname.startsWith(item.path)
-      if (matched) return item.label
+      if (isAdminNavItemActive(item.path, pathname)) return item.label
     }
   }
   return '管理面板'
@@ -190,8 +150,7 @@ export default memo(function AdminLayout() {
   }, [mobileOpen])
 
   const isActive = (path: string) => {
-    if (path === '/admin') return location.pathname === '/admin'
-    return location.pathname.startsWith(path)
+    return isAdminNavItemActive(path, location.pathname)
   }
 
   return (
@@ -231,7 +190,7 @@ export default memo(function AdminLayout() {
         </div>
 
         <nav className="gh-sidebar-nav">
-          {adminNavSections.map(section => {
+          {ADMIN_NAV_SECTIONS.map(section => {
             const visibleItems = section.items.filter(item => canAccessAdminPath(user, item.path))
             if (visibleItems.length === 0) return null
             return (

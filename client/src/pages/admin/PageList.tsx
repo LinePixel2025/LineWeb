@@ -118,5 +118,5 @@ export function ContentPagesPanel() {
   )
 }
 
-// 兼容默认导出（原独立页面入口，现作为「内容管理-页面」Tab嵌入 Tab 容器）
+// 独立页面管理入口
 export default ContentPagesPanel

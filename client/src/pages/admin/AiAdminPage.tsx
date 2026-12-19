@@ -351,5 +351,5 @@ export function AiAssistantPanel() {
   )
 }
 
-// 兼容默认导出（原独立页面入口，现作为「AI 设置-AI 助手」Tab嵌入 Tab 容器）
+// 独立 AI 助手设置页面入口
 export default AiAssistantPanel

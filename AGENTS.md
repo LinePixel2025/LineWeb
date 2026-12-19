@@ -484,18 +484,18 @@ cd storage-node && python main.py     # 存储节点，config.json 指向 ws://1
 
 ---
 
-## 2026-10-31 侧边栏抽屉 / 管理面板融合 / 公共网盘（实现口径）
+## 2026-10-31 侧边栏抽屉 / 公共网盘（实现口径）
 
 ### 侧边栏统一抽屉（修复平板/手机「有时无法收起」）
 
 - **根因**：768–1279px（平板/手机横屏）被 responsive.css 强制为 64px 常驻窄轨且该区间无汉堡按钮、无遮罩——iPad 永远收不起来；手机抽屉内「收起」按钮被 `--open` CSS 压制成无效按钮；跨断点旋转时 `mobileOpen` 残留；AdminLayout 遮罩内联 `display:block` 压过媒体查询。
 - **修复口径**：≤1279px 全部为「汉堡 + 遮罩抽屉」（抽屉规则从 ≤767px 上移到统一 ≤1279px 媒体块，窄轨规则删除）；≥1280px 保持常驻侧栏 + 收起按钮。`.gh-visible-mobile`（仅两处汉堡按钮使用）断点 ≤767 → ≤1279。Layout/AdminLayout 均加 `matchMedia('(max-width: 1279px)')` 监听：跨回桌面档自动复位抽屉状态。GitHubSidebar/AdminLayout 的「收起」按钮在抽屉态直接关闭抽屉（`matchMedia` 判定，不引入 re-render）。主站与管理面板两套侧边栏行为完全一致。
 
-### 管理面板融合简化（16 项导航 → 10 项分组结构）
+### 管理面板独立入口恢复
 
-- **页面合并**（Tab 容器 + `?tab=` URL 持久化，复用现成 GitHubTabNav）：`/admin` 内容管理 = 文章+页面+公告+评论四合一（Tab 按能力过滤：文章 content:write、页面/公告 content:manage、评论 comment:moderate）；`/admin/users` 用户与设备二合一（设备 Tab 需 device:view）；`/admin/ai` AI 设置 = AI 助手+AI 对话二合一。原 8 个页面改为导出 Panel 组件 + 兼容默认导出（`AdminTabShell.tsx` 为通用 Tab 壳）。
-- **旧地址 redirect**（`<Navigate replace>`，ADMIN_ROUTE_CAPABILITIES 保留原守卫语义）：`/admin/pages→/admin?tab=pages`、`/admin/announcements→/admin?tab=announcements`、`/admin/comments→/admin?tab=comments`、`/admin/devices→/admin/users?tab=devices`、`/admin/ai-chat→/admin/ai?tab=chat`。
-- **AdminLayout**：侧边栏按 内容/用户/AI/运营/平台 分组（复用主站 `.gh-sidebar-section-title` 样式，折叠态自动隐藏标题）；顶栏 `<h1>` 从静态「管理面板」改为按路由动态显示；「写文章」不再是导航项（内容管理页内新建）。服务端端点与能力零改动。
+- **独立页面**：`/admin` 文章、`/admin/comments` 评论、`/admin/pages` 页面、`/admin/announcements` 公告、`/admin/users` 用户、`/admin/devices` 设备、`/admin/ai` AI 助手、`/admin/ai-chat` AI 对话均为可直接进入的独立路由；不再使用 Tab 合并容器，也不把旧地址重定向到 `?tab=`。
+- **AdminLayout**：侧边栏仍按 内容/用户/AI/运营/平台 分组，但每个非游戏管理功能保留自己的入口，包含后续新增的危机、公司、统一登录与授权、网页反代、个人空间、API 接入；导航配置位于 `client/src/lib/adminNavigation.ts`，不包含游戏管理入口。
+- **路由状态**：导航激活与顶栏标题按完整路径段匹配，避免 `/admin/ai` 误吞 `/admin/ai-chat`；能力过滤和路由守卫仍共用 `ADMIN_ROUTE_CAPABILITIES`，服务端端点与能力零改动。
 
 ### 公共网盘（管理员维护，全员只读）
 

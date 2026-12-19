@@ -120,5 +120,5 @@ export function ContentPostsPanel() {
   )
 }
 
-// 兼容默认导出（原独立页面入口，现作为「内容管理-文章」Tab嵌入 Tab 容器）
+// 独立文章管理页面入口
 export default ContentPostsPanel

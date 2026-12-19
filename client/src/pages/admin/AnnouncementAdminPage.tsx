@@ -329,5 +329,5 @@ export function ContentAnnouncementsPanel() {
   )
 }
 
-// 兼容默认导出（原独立页面入口，现作为「内容管理-公告」Tab嵌入 Tab 容器）
+// 独立站点公告管理页面入口
 export default ContentAnnouncementsPanel
