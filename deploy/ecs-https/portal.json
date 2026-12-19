@@ -36,6 +36,15 @@
     "sidebar": true
   },
   {
+    "name": "MemoFlow",
+    "path": "/memoflow/",
+    "icon": "MF",
+    "accent": "amber",
+    "group": "站点与工具",
+    "description": "贴纸式每日记忆看板",
+    "sidebar": true
+  },
+  {
     "name": "MCSManager",
     "path": "/mcsm/",
     "icon": "MC",

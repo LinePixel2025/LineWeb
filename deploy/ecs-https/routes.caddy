@@ -152,6 +152,11 @@ handle @home {
 	reverse_proxy 127.0.0.1:17411
 }
 
+redir /memoflow /memoflow/ 308
+handle_path /memoflow/* {
+	reverse_proxy 127.0.0.1:18800
+}
+
 # OIDC discovery, authorization redirects and protocol responses must bypass HTML rewriting.
 handle /oidc/* {
 	reverse_proxy 127.0.0.1:18780
