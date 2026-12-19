@@ -68,6 +68,7 @@ export default defineConfig({
     host: '127.0.0.1',
     port: 5173,
     proxy: {
+      '/oidc/': { target: 'http://localhost:3001', changeOrigin: true },
       '/api': {
         target: 'http://localhost:3001',
         changeOrigin: true,

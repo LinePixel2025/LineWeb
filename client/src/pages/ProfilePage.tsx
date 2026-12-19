@@ -9,11 +9,13 @@ import AvatarCropDialog from '../components/AvatarCropDialog'
 import DigitalHealthSection from '../components/DigitalHealthSection'
 import { Button, Badge, Alert, SegmentedControl, Input, Icon } from '../components/ui'
 import api from '../lib/api'
+import { identityLabel } from '../lib/oidc'
 import { appScopeLabel, isHighRiskScope } from '../lib/appScopes'
 import { roleLabel } from '../lib/permissions'
 import { useLowPerformanceMode } from '../lib/performanceMode'
 
 interface UserGrant {
+  oidc?: boolean
   id: number
   scopes: string[]
   createdAt: string
@@ -80,7 +82,7 @@ export default function ProfilePage() {
   useEffect(() => { fetchGrants() }, [])
 
   const handleRevoke = async (grant: UserGrant) => {
-    if (!confirm(`确定要撤销「${grant.client.name}」的授权吗？该应用的访问令牌将立即失效。`)) return
+    if (!confirm(`确定要撤销「${grant.client.name}」的授权吗？授权令牌将失效，服务内已有的登录状态可能保留。`)) return
     setRevokingId(grant.id)
     try {
       await api.delete(`/oauth/grants/${grant.id}`)
@@ -453,7 +455,7 @@ export default function ProfilePage() {
                   <span className="gh-settings-icon" aria-hidden="true"><Icon name="shield" size={16} /></span>
                   <div>
                     <h2 className="gh-settings-title">已授权的应用</h2>
-                    <p className="gh-settings-desc">这些第三方应用可以使用你的账号访问 LineWeb API，撤销后令牌立即失效。</p>
+                    <p className="gh-settings-desc">撤销统一登录授权后，下次访问需要重新确认。如需退出其他服务，请在对应服务中退出。</p>
                   </div>
                 </div>
 
@@ -468,14 +470,14 @@ export default function ProfilePage() {
                     {grants.map((grant) => (
                       <div key={grant.id} className="gh-grant-row">
                         <div className="gh-grant-copy">
-                          <div className="gh-grant-name">{grant.client.name}</div>
+                          <div className="gh-grant-name">{grant.client.name} {grant.oidc && <Badge variant="accent">统一登录</Badge>}</div>
                           {grant.client.description && (
                             <p className="gh-settings-hint">{grant.client.description}</p>
                           )}
                           <div className="gh-grant-scopes">
                             {grant.scopes.map((scope) => (
                               <Badge key={scope} variant={isHighRiskScope(scope) ? 'warning' : 'default'}>
-                                {appScopeLabel(scope)}
+                                {grant.oidc ? identityLabel(scope) : appScopeLabel(scope)}
                               </Badge>
                             ))}
                           </div>

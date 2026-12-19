@@ -1,3 +1,5 @@
+import { authorizeOidc } from '../services/oidcService.js'
+import { oidcIssuer } from '../services/oidcKeys.js'
 import { Router, Request, Response } from 'express'
 import rateLimit from 'express-rate-limit'
 import { authenticate } from '../middleware/auth.js'
@@ -193,10 +195,14 @@ router.post('/revoke', oauthLimiter, asyncHandler(async (req: Request, res: Resp
 
 // === 需登录端点：授权页与用户侧授权管理 ===
 
-/**
- * 授权页上下文 —— 授权页据此渲染「应用信息 + 权限清单」
- * 回调地址非法或 scope 超范围时返回 400，前端只展示错误、绝不做任何跳转
- */
+router.post('/oidc', authenticate, requireFeature('oauthApps'), asyncHandler(async (req, res) => {
+  if (!req.user || !req.headers.authorization?.startsWith('Bearer ') || req.user.role === 'app') {
+    throw new AppError('请先登录 LineWeb', 401)
+  }
+  res.set('Cache-Control', 'no-store').json(await authorizeOidc(req.user.userId, req.body))
+}))
+
+// Validate the registered redirect before showing OAuth scopes.
 router.get('/authorize-context', authenticate, requireFeature('oauthApps'), asyncHandler(async (req: Request, res: Response) => {
   const parsed = oauthAuthorizeQuerySchema.safeParse(req.query)
   if (!parsed.success) {
@@ -309,7 +315,7 @@ const requireAppManage = [authenticate, requireCapability('app:manage')]
 
 /** 应用列表（不含密钥） */
 router.get('/clients', ...requireAppManage, asyncHandler(async (_req: Request, res: Response) => {
-  res.json({ clients: await listClients() })
+  res.json({ clients: await listClients(), issuer: oidcIssuer() })
 }))
 
 /** 注册应用 —— 机密客户端的明文密钥仅在此响应中出现一次 */

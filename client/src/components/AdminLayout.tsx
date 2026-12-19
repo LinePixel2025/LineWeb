@@ -46,7 +46,7 @@ const adminNavSections: { title: string; items: AdminNavItem[] }[] = [
     title: '平台',
     items: [
       { path: '/admin/features', label: '功能开关', icon: 'toggles' },
-      { path: '/admin/apps', label: '应用授权', icon: 'shield' },
+      { path: '/admin/apps', label: '统一登录与授权', icon: 'shield' },
       { path: '/admin/proxy', label: '网页反代', icon: 'globe' },
       { path: '/admin/api', label: 'API 接入', icon: 'api' },
     ],

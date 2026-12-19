@@ -318,6 +318,9 @@ model AiChatImage {
 // === 第三方应用授权（OAuth 2.0 授权码 + PKCE） ===
 
 model OAuthClient {
+  oidcMode      String?  @map("oidc_mode") // null: OAuth, silent | once | always: OIDC
+  oidcFields    String   @default("[]") @map("oidc_fields")
+  oidcVersion   Int      @default(0) @map("oidc_version")
   id            Int      @id @default(autoincrement())
   clientId      String   @unique @map("client_id") // 公开标识，形如 lw_xxxxx
   clientSecret  String?  @map("client_secret") // bcrypt 哈希；公开客户端为 null
@@ -362,6 +365,9 @@ model OAuthGrant {
 }
 
 model OAuthCode {
+  oidcNonce           String?     @map("oidc_nonce")
+  oidcVersion         Int?        @map("oidc_version")
+  accessHash          String?     @map("access_hash")
   id                  Int         @id @default(autoincrement())
   codeHash            String      @unique @map("code_hash") // 仅存 sha256，明文只回传给应用一次
   grantId             Int         @map("grant_id")
@@ -378,6 +384,7 @@ model OAuthCode {
   createdAt           DateTime    @default(now()) @map("created_at")
 
   @@index([grantId])
+  @@index([accessHash])
   @@map("oauth_codes")
 }
 

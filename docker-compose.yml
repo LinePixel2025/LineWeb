@@ -43,6 +43,8 @@ services:
       JWT_SECRET: ${JWT_SECRET:?请在 .env 中设置 JWT_SECRET}
       PORT: 3001
       NODE_ENV: production
+      OIDC_ISSUER: ${OIDC_ISSUER:-https://120.24.223.65/oidc}
+      OIDC_KEY_DIR: /var/lib/lineweb/oidc
       CORS_ORIGIN: ${CORS_ORIGIN:-}
       STORAGE_NODE_TOKEN: ${STORAGE_NODE_TOKEN:-}
       MAX_FILE_SIZE_MB: ${MAX_FILE_SIZE_MB:-10240}

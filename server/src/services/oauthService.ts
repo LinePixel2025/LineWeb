@@ -9,6 +9,7 @@
  *   4. client_secret 用 bcrypt 存储；回调地址必须与注册值精确匹配，不支持通配。
  */
 
+import type { Prisma } from '@prisma/client'
 import crypto from 'node:crypto'
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
@@ -24,7 +25,7 @@ import {
 // === 基础工具 ===
 
 /** 令牌 / 授权码哈希 —— 数据库里不存明文 */
-function sha256Hex(value: string): string {
+export function sha256Hex(value: string): string {
   return crypto.createHash('sha256').update(value).digest('hex')
 }
 
@@ -37,7 +38,7 @@ function generateClientSecret(): string {
 }
 
 /** 不透明随机令牌（授权码 / 刷新令牌），无任何可推断信息 */
-function generateOpaqueToken(): string {
+export function generateOpaqueToken(): string {
   return crypto.randomBytes(32).toString('hex')
 }
 
@@ -56,6 +57,8 @@ function serializeClient(client: {
   id: number
   clientId: string
   clientType: string
+  oidcMode: string | null
+  oidcFields: string
   name: string
   description: string | null
   homepage: string | null
@@ -70,6 +73,8 @@ function serializeClient(client: {
     id: client.id,
     clientId: client.clientId,
     clientType: client.clientType,
+    oidcMode: client.oidcMode,
+    oidcFields: JSON.parse(client.oidcFields) as string[],
     name: client.name,
     description: client.description,
     homepage: client.homepage,
@@ -92,7 +97,25 @@ export async function listClients() {
   return clients.map(serializeClient)
 }
 
-export interface CreateClientInput {
+interface OidcSettings {
+  oidcMode?: 'silent' | 'once' | 'always'
+  oidcFields?: string[]
+}
+
+function validateCallbacks(uris: string[]) {
+  for (const uri of uris) {
+    let url: URL
+    try { url = new URL(uri) } catch { throw new AppError('回调地址无效', 400) }
+    const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)
+    if ((url.protocol !== 'https:' && !(local && url.protocol === 'http:'))
+      || url.username || url.password || /[#*\s\\]/.test(uri)
+      || ['state', 'code', 'error', 'iss'].some(key => url.searchParams.has(key))) {
+      throw new AppError('统一登录需要完整的 HTTPS 回调地址，只有本地开发可用 HTTP。请移除通配符、片段和保留参数。', 400)
+    }
+  }
+}
+
+export interface CreateClientInput extends OidcSettings {
   name: string
   description?: string
   homepage?: string
@@ -103,6 +126,12 @@ export interface CreateClientInput {
 
 /** 创建应用 —— 机密客户端的明文密钥只在此处返回一次，之后无法再次获取 */
 export async function createClient(input: CreateClientInput, createdById: number) {
+  if (input.oidcMode) {
+    validateCallbacks(input.redirectUris)
+    if (input.allowedScopes.length) throw new AppError('统一登录服务不能申请业务 API 权限', 400)
+  } else if (!input.allowedScopes.length || input.oidcFields) {
+    throw new AppError('请选择应用权限', 400)
+  }
   const isPublic = input.clientType === 'public'
   const plainSecret = isPublic ? null : generateClientSecret()
 
@@ -111,6 +140,8 @@ export async function createClient(input: CreateClientInput, createdById: number
       clientId: generateClientId(),
       clientSecret: plainSecret ? await bcrypt.hash(plainSecret, 10) : null,
       clientType: input.clientType,
+      oidcMode: input.oidcMode,
+      oidcFields: JSON.stringify([...new Set(input.oidcFields)]),
       name: input.name,
       description: input.description ?? null,
       homepage: input.homepage ?? null,
@@ -124,7 +155,7 @@ export async function createClient(input: CreateClientInput, createdById: number
   return { client: serializeClient(client), clientSecret: plainSecret ?? undefined }
 }
 
-export interface UpdateClientInput {
+export interface UpdateClientInput extends OidcSettings {
   name?: string
   description?: string
   homepage?: string
@@ -135,7 +166,22 @@ export interface UpdateClientInput {
 }
 
 export async function updateClient(id: number, input: UpdateClientInput) {
-  const data: Record<string, unknown> = {}
+  const current = await prisma.oAuthClient.findUnique({ where: { id } })
+  if (!current) throw new AppError('应用不存在', 404)
+  const data: Prisma.OAuthClientUpdateInput = {}
+  if (current.oidcMode) {
+    if (input.allowedScopes || (input.clientType && input.clientType !== current.clientType)) {
+      throw new AppError('统一登录服务不能更换客户端类型或设置 API 权限', 400)
+    }
+    if (input.redirectUris) validateCallbacks(input.redirectUris)
+    if (input.oidcMode) data.oidcMode = input.oidcMode
+    if (input.oidcFields) data.oidcFields = JSON.stringify([...new Set(input.oidcFields)])
+    if (input.isActive === false || (data.oidcMode && data.oidcMode !== current.oidcMode)
+      || (input.redirectUris && JSON.stringify(input.redirectUris) !== current.redirectUris)
+      || (data.oidcFields && data.oidcFields !== current.oidcFields)) data.oidcVersion = { increment: 1 }
+  } else if (input.oidcMode || input.oidcFields) {
+    throw new AppError('请单独注册统一登录服务', 400)
+  }
   if (input.name !== undefined) data.name = input.name
   if (input.description !== undefined) data.description = input.description
   if (input.homepage !== undefined) data.homepage = input.homepage
@@ -145,14 +191,28 @@ export async function updateClient(id: number, input: UpdateClientInput) {
   if (input.isActive !== undefined) data.isActive = input.isActive
 
   try {
-    const client = await prisma.oAuthClient.update({
-      where: { id },
-      data,
-      include: { _count: { select: { grants: true } } },
+    const client = await prisma.$transaction(async tx => {
+      const updated = await tx.oAuthClient.update({
+        where: { id }, data, include: { _count: { select: { grants: true } } },
+      })
+      if (data.oidcVersion) await tx.oAuthCode.deleteMany({ where: { clientId: id } })
+      if (data.oidcFields && data.oidcFields !== current.oidcFields) {
+        // Never remember a previously removed field as consented.
+        const allowed = new Set(['sub', 'preferred_username', ...input.oidcFields!])
+        const grants = await tx.oAuthGrant.findMany({ where: { clientId: id }, distinct: ['scopes'], select: { scopes: true } })
+        for (const { scopes } of grants) {
+          const kept = (JSON.parse(scopes) as string[]).filter(s => allowed.has(s))
+          await tx.oAuthGrant.updateMany({ where: { clientId: id, scopes }, data: { scopes: JSON.stringify(kept) } })
+        }
+      }
+      return updated
     })
     return serializeClient(client)
-  } catch {
-    throw new AppError('应用不存在', 404)
+  } catch (error) {
+    if (error && typeof error === 'object' && 'code' in error && error.code === 'P2025') {
+      throw new AppError('应用不存在', 404)
+    }
+    throw error
   }
 }
 
@@ -184,7 +244,7 @@ export async function deleteClient(id: number) {
 /** 取启用中的应用；不存在或已停用一律按「应用不可用」拒绝 */
 export async function requireActiveClient(clientId: string) {
   const client = await prisma.oAuthClient.findUnique({ where: { clientId } })
-  if (!client) throw new AppError('应用不存在或未通过审核', 400)
+  if (!client || client.oidcMode) throw new AppError('应用不存在或未通过审核', 400)
   if (!client.isActive) throw new AppError('应用已被停用', 403)
   return client
 }
@@ -249,14 +309,18 @@ export async function issueAuthorizationCode(input: {
   clientRecordId: number
   userId: number
   redirectUri: string
-  scopes: AppScope[]
+  scopes: string[]
+  oidcNonce?: string
+  oidcVersion?: number
   codeChallenge: string
   codeChallengeMethod: string
-}) {
+}, db: Prisma.TransactionClient = prisma) {
   const code = generateOpaqueToken()
-  await prisma.oAuthCode.create({
+  await db.oAuthCode.create({
     data: {
       codeHash: sha256Hex(code),
+      oidcNonce: input.oidcNonce,
+      oidcVersion: input.oidcVersion,
       grantId: input.grantId,
       clientId: input.clientRecordId,
       userId: input.userId,
@@ -290,12 +354,15 @@ export async function exchangeAuthorizationCode(input: {
   clientSecret?: string
   redirectUri?: string
   codeVerifier?: string
+  oidcAccess?: { hash: string; expiresAt: Date }
 }) {
   const record = await prisma.oAuthCode.findUnique({
     where: { codeHash: sha256Hex(input.code) },
     include: { client: true, grant: true },
   })
-  if (!record) throw new AppError('授权码无效', 400)
+  // Keep API grants and login-only credentials on separate token endpoints.
+  if (!record || Boolean(record.client.oidcMode) !== Boolean(input.oidcAccess)
+    || (input.oidcAccess && record.oidcVersion !== record.client.oidcVersion)) throw new AppError('授权码无效', 400)
   if (record.client.clientId !== input.clientId) throw new AppError('授权码无效', 400)
   if (record.expiresAt.getTime() < Date.now()) throw new AppError('授权码已过期，请重新授权', 400)
 
@@ -319,8 +386,15 @@ export async function exchangeAuthorizationCode(input: {
 
   // 原子核销：并发重放时只有一个请求能把 usedAt 从 null 改掉
   const consumed = await prisma.oAuthCode.updateMany({
-    where: { id: record.id, usedAt: null },
-    data: { usedAt: new Date() },
+    where: {
+      id: record.id, usedAt: null, expiresAt: { gt: new Date() },
+      grant: { revokedAt: null }, client: { isActive: true, oidcVersion: record.client.oidcVersion },
+    },
+    data: {
+      usedAt: new Date(),
+      accessHash: input.oidcAccess?.hash,
+      expiresAt: input.oidcAccess?.expiresAt,
+    },
   })
   if (consumed.count !== 1) throw new AppError('授权码已被使用', 400)
 
@@ -333,6 +407,9 @@ export async function exchangeAuthorizationCode(input: {
     clientId: record.client.clientId,
     grantId: record.grantId,
     scopes: parseStoredScopes(record.scopes),
+    oidcNonce: record.oidcNonce,
+    oidcScopes: input.oidcAccess ? JSON.parse(record.scopes) as string[] : [],
+    issuedAt: record.createdAt,
   }
 }
 
@@ -386,12 +463,11 @@ export async function mintAppTokens(input: {
 
 /** 吊销整个授权（含其授权码与刷新令牌） —— 用于检测到刷新令牌重放时 */
 async function revokeGrantCascade(grantId: number) {
-  await prisma.oAuthGrant.update({
-    where: { id: grantId },
-    data: { revokedAt: new Date() },
-  })
-  await prisma.oAuthRefreshToken.deleteMany({ where: { grantId } })
-  await prisma.oAuthCode.deleteMany({ where: { grantId } })
+  await prisma.$transaction([
+    prisma.oAuthGrant.update({ where: { id: grantId }, data: { revokedAt: new Date() } }),
+    prisma.oAuthRefreshToken.deleteMany({ where: { grantId } }),
+    prisma.oAuthCode.deleteMany({ where: { grantId } }),
+  ])
 }
 
 /**
@@ -480,7 +556,8 @@ export async function listUserGrants(userId: number) {
 
   return grants.map((grant) => ({
     id: grant.id,
-    scopes: parseStoredScopes(grant.scopes),
+    scopes: grant.client.oidcMode ? JSON.parse(grant.scopes) as string[] : parseStoredScopes(grant.scopes),
+    oidc: Boolean(grant.client.oidcMode),
     createdAt: grant.createdAt,
     lastUsedAt: grant.lastUsedAt,
     client: {

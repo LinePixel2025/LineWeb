@@ -1,5 +1,7 @@
 # LineWeb 第三方应用授权接入文档（OAuth 2.0 授权码 + PKCE）
 
+只需使用 LineWeb 账号登录其他服务时，请按 [OIDC 统一登录接入指南](./oidc-sso.md) 注册独立的登录服务。本文介绍如何取得业务 API 授权。
+
 > 适用版本：2026-09 起（首次引入第三方应用授权）
 > 相关文档：[`auth-api.md`](./auth-api.md)（账号登录令牌）、[`api.md`](./api.md)（全部端点详解）、[`health-api.md`](./health-api.md)（屏幕时间/数字健康）
 > 服务端实现：`server/src/routes/oauth.ts`、`server/src/services/oauthService.ts`、`server/src/lib/appScopes.ts`、`server/src/middleware/auth.ts`

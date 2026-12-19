@@ -151,6 +151,11 @@ handle @home {
 	reverse_proxy 127.0.0.1:17411
 }
 
+# OIDC discovery, authorization redirects and protocol responses must bypass HTML rewriting.
+handle /oidc/* {
+	reverse_proxy 127.0.0.1:18780
+}
+
 @linewebDocument {
 	method GET HEAD
 	header Accept *text/html*

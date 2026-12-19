@@ -23,7 +23,7 @@ export default memo(function Layout() {
   // 反代查看页铺满内容区（列表页 /webproxy 仍用普通页面布局）
   const isProxyViewRoute = /^\/webproxy\/\d+/.test(location.pathname)
   // 登录/注册是独立认证页：不渲染侧栏与页脚，顶部只保留极简顶栏
-  const isAuthRoute = location.pathname === '/login' || location.pathname === '/register'
+  const isAuthRoute = location.pathname === '/login' || location.pathname === '/register' || location.pathname === '/sso'
 
   useEffect(() => {
     setMobileOpen(false)

@@ -21,6 +21,7 @@ import avatarRoutes from './routes/avatar.js'
 import healthRoutes from './routes/health.js'
 import aiRoutes from './routes/ai.js'
 import aiChatRoutes from './routes/aiChat.js'
+import oidcRoutes from './routes/oidc.js'
 import oauthRoutes from './routes/oauth.js'
 import chatRoutes from './routes/chat.js'
 import chatXmppRoutes from './routes/chatXmpp.js'
@@ -138,6 +139,9 @@ app.use(helmet({
   crossOriginResourcePolicy: { policy: 'cross-origin' },
   strictTransportSecurity: false,  // 无 HTTPS 时禁用 HSTS，避免浏览器缓存 HTTPS 重定向
 }))
+
+// Protocol endpoints have separate CORS rules and never use the account API's session.
+app.use('/oidc', ipHardLimiter, express.urlencoded({ extended: false, limit: '16kb' }), oidcRoutes)
 
 // CORS — 生产环境同源（不反射任意源），开发环境允许 Vite dev server
 app.use(cors({

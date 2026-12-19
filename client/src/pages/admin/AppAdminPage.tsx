@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Alert, Badge, Button, Input } from '../../components/ui'
+import { consentModes, optionalFields, type ConsentMode, type OptionalField } from '../../lib/oidc'
 import api from '../../lib/api'
 import {
   APP_SCOPES,
@@ -19,6 +20,8 @@ import {
  */
 
 interface OAuthClientItem {
+  oidcMode: ConsentMode | null
+  oidcFields: OptionalField[]
   id: number
   clientId: string
   clientType: string
@@ -39,6 +42,8 @@ interface SecretReveal {
 }
 
 interface FormState {
+  oidcMode: ConsentMode | null
+  oidcFields: OptionalField[]
   name: string
   description: string
   homepage: string
@@ -48,6 +53,8 @@ interface FormState {
 }
 
 const EMPTY_FORM: FormState = {
+  oidcMode: null,
+  oidcFields: [],
   name: '',
   description: '',
   homepage: '',
@@ -86,6 +93,7 @@ async function copyText(text: string): Promise<boolean> {
 }
 
 export default function AppAdminPage() {
+  const [issuer, setIssuer] = useState('')
   const [clients, setClients] = useState<OAuthClientItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -103,8 +111,8 @@ export default function AppAdminPage() {
 
   const fetchClients = () => {
     setLoading(true)
-    api.get<{ clients: OAuthClientItem[] }>('/oauth/clients')
-      .then((data) => { setClients(data.clients); setError('') })
+    api.get<{ clients: OAuthClientItem[]; issuer: string }>('/oauth/clients')
+      .then((data) => { setIssuer(data.issuer); setClients(data.clients); setError('') })
       .catch((err: unknown) => setError(err instanceof Error ? err.message : '加载应用列表失败'))
       .finally(() => setLoading(false))
   }
@@ -126,9 +134,9 @@ export default function AppAdminPage() {
     }
   }
 
-  const openCreate = () => {
+  const openCreate = (oidc: boolean) => {
     setEditingId(null)
-    setForm(EMPTY_FORM)
+    setForm({ ...EMPTY_FORM, oidcMode: oidc ? 'once' : null })
     setFormError('')
     setDialogOpen(true)
   }
@@ -137,6 +145,8 @@ export default function AppAdminPage() {
     setEditingId(client.id)
     setForm({
       name: client.name,
+      oidcMode: client.oidcMode,
+      oidcFields: client.oidcFields,
       description: client.description ?? '',
       homepage: client.homepage ?? '',
       clientType: client.clientType === 'public' ? 'public' : 'confidential',
@@ -161,7 +171,7 @@ export default function AppAdminPage() {
     if (!form.name.trim()) { setFormError('请填写应用名称'); return }
     const { uris, error: uriError } = validateRedirectUris(form.redirectUris)
     if (uriError) { setFormError(uriError); return }
-    if (form.allowedScopes.length === 0) { setFormError('请至少勾选一项允许申请的权限'); return }
+    if (!form.oidcMode && form.allowedScopes.length === 0) { setFormError('请至少勾选一项允许申请的权限'); return }
 
     const body = {
       name: form.name.trim(),
@@ -169,7 +179,9 @@ export default function AppAdminPage() {
       homepage: form.homepage.trim() || undefined,
       clientType: form.clientType,
       redirectUris: uris,
-      allowedScopes: form.allowedScopes,
+      ...(form.oidcMode
+        ? { oidcMode: form.oidcMode, oidcFields: form.oidcFields }
+        : { allowedScopes: form.allowedScopes }),
     }
 
     setSaving(true)
@@ -236,10 +248,27 @@ export default function AppAdminPage() {
   return (
     <div>
       <div className="gh-page-header">
-        <h1>应用授权管理</h1>
-        <p>只有在此注册的应用才能跳转 /authorize 请求用户授权你的 LineWeb 账号</p>
+        <h1>统一登录与应用授权</h1>
+        <p>为服务接入 LineWeb 登录，或授权应用调用站内 API。</p>
       </div>
 
+      {issuer && (
+        <section className="gh-box" style={{ padding: 18, marginBottom: 16 }}>
+          <strong>OpenID Connect</strong>
+          {[
+            ['签发方', issuer],
+            ['发现地址', issuer + '/.well-known/openid-configuration'],
+          ].map(([label, value]) => (
+            <div key={label} style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', marginTop: 8 }}>
+              <span className="gh-text-secondary" style={{ minWidth: 70 }}>{label}</span>
+              <code style={{ flex: 1, overflowWrap: 'anywhere', fontSize: 'var(--gh-text-sm)' }}>{value}</code>
+              <Button size="sm" variant="secondary" onClick={() => handleCopy(value, label)}>
+                {copied === label ? '已复制' : '复制'}
+              </Button>
+            </div>
+          ))}
+        </section>
+      )}
       {notice && <Alert variant="success">{notice}</Alert>}
       {error && (
         <div style={{ marginBottom: '16px' }}>
@@ -248,7 +277,8 @@ export default function AppAdminPage() {
       )}
 
       <div className="gh-actions" style={{ justifyContent: 'flex-start', marginBottom: '16px' }}>
-        <Button variant="primary" size="sm" onClick={openCreate}>注册新应用</Button>
+        <Button variant="primary" size="sm" onClick={() => openCreate(true)}>接入登录服务</Button>
+        <Button variant="secondary" size="sm" onClick={() => openCreate(false)}>注册 OAuth 应用</Button>
       </div>
 
       {loading ? (
@@ -270,7 +300,7 @@ export default function AppAdminPage() {
                 <th>应用名称</th>
                 <th style={{ width: '24%' }}>客户端 ID</th>
                 <th style={{ width: '80px' }}>类型</th>
-                <th style={{ width: '26%' }}>允许申请的权限</th>
+                <th style={{ width: '26%' }}>共享信息或权限</th>
                 <th style={{ width: '80px' }}>授权数</th>
                 <th style={{ textAlign: 'right', width: '240px' }}>操作</th>
               </tr>
@@ -281,6 +311,7 @@ export default function AppAdminPage() {
                   <td>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 500 }}>
                       {client.name}
+                      {client.oidcMode && <Badge variant="accent">OIDC</Badge>}
                       {!client.isActive && <Badge variant="danger">已停用</Badge>}
                     </div>
                     {client.description && (
@@ -313,6 +344,12 @@ export default function AppAdminPage() {
                   </td>
                   <td>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+                      {client.oidcMode && <>
+                        <Badge variant="accent">{consentModes[client.oidcMode]}</Badge>
+                        <span style={{ width: '100%', fontSize: 'var(--gh-text-xs)' }}>
+                          {['用户 ID', '用户名', ...client.oidcFields.map(f => optionalFields[f])].join('、')}
+                        </span>
+                      </>}
                       {client.allowedScopes.slice(0, 3).map((scope) => (
                         <Badge key={scope} variant={isHighRiskScope(scope) ? 'warning' : 'default'}>
                           {appScopeLabel(scope)}
@@ -354,8 +391,10 @@ export default function AppAdminPage() {
       {/* 创建 / 编辑对话框 */}
       {dialogOpen && (
         <div className="gh-dialog-overlay" onClick={() => !saving && setDialogOpen(false)}>
-          <div className="gh-dialog" style={{ maxWidth: '560px' }} onClick={(e) => e.stopPropagation()}>
-            <h2 className="gh-dialog-title">{editingId === null ? '注册新应用' : '编辑应用'}</h2>
+          <div className="gh-dialog" style={{ maxWidth: '560px', maxHeight: '90dvh', overflowY: 'auto' }} onClick={(e) => e.stopPropagation()}>
+            <h2 className="gh-dialog-title">{form.oidcMode
+              ? (editingId === null ? '接入登录服务' : '编辑登录服务')
+              : (editingId === null ? '注册 OAuth 应用' : '编辑应用')}</h2>
 
             {formError && (
               <div style={{ marginBottom: '16px' }}>
@@ -404,6 +443,7 @@ export default function AppAdminPage() {
                 <span>客户端类型</span>
                 <select
                   className="gh-input gh-input--full"
+                  disabled={!!form.oidcMode && editingId !== null}
                   value={form.clientType}
                   onChange={(e) => setForm((p) => ({ ...p, clientType: e.target.value as 'confidential' | 'public' }))}
                 >
@@ -423,7 +463,32 @@ export default function AppAdminPage() {
                 />
               </label>
 
-              <div className="gh-form-field">
+              {form.oidcMode ? <>
+                <label className="gh-form-field">
+                  <span>登录确认方式</span>
+                  <select className="gh-input gh-input--full" value={form.oidcMode}
+                    onChange={e => setForm(p => ({ ...p, oidcMode: e.target.value as ConsentMode }))}>
+                    {Object.entries(consentModes).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+                  </select>
+                </label>
+                {form.oidcMode === 'silent' && <Alert variant="warning">
+                  仅用于受信任的服务。用户无需确认即可共享下列信息，包括以后新增的字段。
+                </Alert>}
+                <div className="gh-form-field">
+                  <span>共享身份信息</span>
+                  <p className="gh-text-secondary">默认共享用户 ID 和用户名。以下字段还需服务主动申请。</p>
+                  <div style={{ display: 'flex', gap: 18 }}>
+                    {(Object.keys(optionalFields) as OptionalField[]).map(field => (
+                      <label key={field}>
+                        <input type="checkbox" checked={form.oidcFields.includes(field)}
+                          onChange={() => setForm(p => ({ ...p, oidcFields: p.oidcFields.includes(field)
+                            ? p.oidcFields.filter(f => f !== field) : [...p.oidcFields, field] }))} />
+                        {' '}{optionalFields[field]}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              </> : <div className="gh-form-field">
                 <span>允许申请的权限</span>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   {APP_SCOPES.map((scope) => (
@@ -446,7 +511,7 @@ export default function AppAdminPage() {
                     </label>
                   ))}
                 </div>
-              </div>
+              </div>}
             </div>
 
             <div className="gh-dialog-actions">

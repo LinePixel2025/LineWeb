@@ -281,17 +281,24 @@ export const oauthRevokeSchema = z.object({
 })
 
 /** 管理员注册应用 */
+const oidcSettings = {
+  oidcMode: z.enum(['silent', 'once', 'always']).optional(),
+  oidcFields: z.array(z.enum(['picture', 'email', 'role'])).max(3).optional(),
+}
+
 export const oauthClientCreateSchema = z.object({
+  ...oidcSettings,
   name: z.string().min(1).max(60),
   description: z.string().max(200).optional(),
   homepage: z.string().max(300).optional(),
   redirectUris: z.array(z.string().min(1).max(500)).min(1).max(20),
-  allowedScopes: z.array(z.enum(APP_SCOPES)).min(1),
+  allowedScopes: z.array(z.enum(APP_SCOPES)).default([]),
   clientType: z.enum(['confidential', 'public']).default('confidential'),
 })
 
 /** 管理员更新应用（可停用 / 启用） */
 export const oauthClientUpdateSchema = z.object({
+  ...oidcSettings,
   name: z.string().min(1).max(60).optional(),
   description: z.string().max(200).optional(),
   homepage: z.string().max(300).optional(),

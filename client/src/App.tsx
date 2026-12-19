@@ -91,6 +91,7 @@ const CrisisAdminPage = lazy(() => import('./pages/admin/CrisisAdminPage'))
 const CompanyAdminPage = lazy(() => import('./pages/admin/CompanyAdminPage'))
 const ChatAdminPage = lazy(() => import('./pages/admin/ChatAdminPage'))
 const PersonalSpacePage = lazy(() => import('./pages/PersonalSpacePage'))
+const SsoPage = lazy(() => import('./pages/SsoPage'))
 const AuthorizePage = lazy(() => import('./pages/AuthorizePage'))
 const ReaderPage = lazy(() => import('./pages/ReaderPage'))
 const ReaderBookPage = lazy(() => import('./pages/ReaderBookPage'))
@@ -176,6 +177,7 @@ export default function App() {
                   {/* Main site layout */}
                   <Route element={<Layout />}>
                     <Route path="/login" element={<LoginPage />} />
+                    <Route path="/sso" element={<SsoPage />} />
                     <Route path="/register" element={<RegisterPage />} />
                     <Route element={<RequireAuth />}>
                       <Route path="/" element={<HomePage />} />
