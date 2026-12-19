@@ -12,6 +12,7 @@
 - MCSManager 主程序不在 ECS 上。ECS 只运行 `/mcsm/` HTTPS 网关与 `frp-mcsm-visitor.service`，`127.0.0.1:17433/17444` 是 frpc 隧道入口，真正实例在隧道另一端。
 - LineWeb 首页和主侧边栏由 `deploy/ecs-https/portal.js`、`portal.css`、`portal.json` 收敛为 ECS 服务、文章、网盘。游戏、积分、股市、银行、公司、危机、宠物、搜打撤、抽奖、主题与称号入口在网关层隐藏，数据表与后端 API 保留。
 - 部署入口是 `deploy/ecs-https/deploy.ps1`，安装脚本自带备份、Caddy 校验与失败回滚。完整拓扑、逐服务迁移、新服务路由注册统一见 `docs/ecs-https/README.md` 与 `docs/ecs-https/new-service-routes.md`。
+- **ECS 网关部署前强制同步**：`deploy/ecs-https/assets.py` 与 `routes.caddy` 会随线上服务适配独立演进，禁止用仓库旧副本直接覆盖。每次执行 `deploy.ps1` 前先运行 `powershell -ExecutionPolicy Bypass -File .\deploy\ecs-https\sync-gateway-core.ps1 -Target servermaster`，检查差异并提交同步结果；`deploy.ps1` 会自动执行只读预检，本地与 ECS 不一致时立即中止。确需更新核心文件时，也必须先同步、再重新应用并在审阅后显式传入 `-AllowCoreChanges`。
 - 下文概述和部署章节中关于 Cloudflare Tunnel、域名、纯 HTTP `8780`、直接访问 `18080` 等描述属于历史记录，以本节和 `docs/ecs-https/` 为准。
 
 ## 概述

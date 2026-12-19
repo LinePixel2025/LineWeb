@@ -1,12 +1,6 @@
 redir /center /center/ 308
-handle /center/* {
-	@centerScripts path_regexp centerScripts ^/center/assets/.*\.js$
-	handle @centerScripts {
-		reverse_proxy 127.0.0.1:17411
-	}
-	handle_path /center/* {
-		reverse_proxy 127.0.0.1:18787
-	}
+handle_path /center/* {
+	reverse_proxy 127.0.0.1:18787
 }
 
 redir /classmessage /classmessage/ 308
@@ -37,10 +31,18 @@ handle /frp/* {
 		method POST PUT PATCH DELETE
 		not header Origin https://{$FRP_PANEL_HOST}
 	}
+	@frpPublic path /frp/auth/* /frp/login /frp/login.css /frp/login.js /frp/link /frp/link.js
 	@frpAccountPages path /frp/accounts/*
 	@frpClientApi path /frp/api/status /frp/api/store/proxies /frp/api/store/proxies/* /frp/api/store/visitors /frp/api/store/visitors/* /frp/api/proxy/*/config /frp/api/visitor/*/config
 	route {
 		respond @crossOriginFrpWrite 403
+		handle @frpPublic {
+			uri strip_prefix /frp
+			request_body {
+				max_size 4KB
+			}
+			reverse_proxy 127.0.0.1:17410
+		}
 		handle_path /frp/account-api/* {
 			rewrite * /account-api{uri}
 			request_body {
@@ -110,7 +112,7 @@ redir /oauth/authorize /servermaster{uri} 308
 redir @servermasterLegacyPages /servermaster{uri} 308
 handle /servermaster/* {
 	@servermasterBackend {
-		path /servermaster/api/* /servermaster/terminal /servermaster/manage /servermaster/enroll /servermaster/enroll/* /servermaster/sync /servermaster/audit/* /servermaster/updates/* /servermaster/install-agent.sh /servermaster/mode /servermaster/healthz /servermaster/mcp /servermaster/oauth/* /servermaster/.well-known/*
+		path /servermaster/api/* /servermaster/terminal /servermaster/agent-terminal /servermaster/manage /servermaster/enroll /servermaster/enroll/* /servermaster/sync /servermaster/audit/* /servermaster/updates/* /servermaster/install-agent.sh /servermaster/mode /servermaster/healthz /servermaster/mcp /servermaster/oauth/* /servermaster/.well-known/*
 	}
 	handle @servermasterBackend {
 		uri strip_prefix /servermaster
@@ -122,9 +124,8 @@ handle /servermaster/* {
 		reverse_proxy 127.0.0.1:17411
 	}
 }
-
 @servermasterProtocol {
-	path /mcp /oauth/token /oauth/register /oauth/revoke /.well-known/oauth-authorization-server /.well-known/oauth-protected-resource
+	path /mcp /sync /agent-terminal /updates/agent /status /action /oauth/token /oauth/register /oauth/revoke /.well-known/oauth-authorization-server /.well-known/oauth-protected-resource
 }
 handle @servermasterProtocol {
 	reverse_proxy 127.0.0.1:18700

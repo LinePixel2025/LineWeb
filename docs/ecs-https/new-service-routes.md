@@ -170,7 +170,14 @@ http://:18801 {
 
 ## 7. 部署
 
-在仓库根目录执行：
+`assets.py` 和 `routes.caddy` 包含所有子路径服务的生产适配。部署前先在仓库根目录把 ECS 当前版本同步回来，检查并提交差异：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\deploy\ecs-https\sync-gateway-core.ps1 -Target servermaster
+git diff -- deploy/ecs-https/assets.py deploy/ecs-https/routes.caddy
+```
+
+然后执行部署：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\deploy\ecs-https\deploy.ps1
@@ -178,11 +185,14 @@ powershell -ExecutionPolicy Bypass -File .\deploy\ecs-https\deploy.ps1
 
 脚本会：
 
-1. 上传 `portal.json`、`portal.css`、`portal.js`、Caddy 路由和适配器。
-2. 备份当前 `/etc/frp-panel/Caddyfile` 与 `/etc/frp-panel/ecs-https`。
-3. 用当前环境变量校验候选 Caddy 配置。
-4. 重启 `lineweb-portal-assets` 与 `frp-panel`。
-5. 健康检查失败时恢复上一份配置。
+1. 只读比较本地与 ECS 的 `assets.py`、`routes.caddy`，不一致时中止，防止覆盖线上新版。
+2. 上传已同步的核心文件及 `portal.json`、`portal.css`、`portal.js` 等本次改动。
+3. 备份当前 `/etc/frp-panel/Caddyfile` 与 `/etc/frp-panel/ecs-https`。
+4. 用当前环境变量校验候选 Caddy 配置。
+5. 重启 `lineweb-portal-assets` 与 `frp-panel`。
+6. 健康检查失败时恢复上一份配置。
+
+如果本次确实要升级 `assets.py` 或 `routes.caddy`，仍需先同步线上版本、重新合并改动并审阅，再为部署命令显式增加 `-AllowCoreChanges`；未传该参数时，任何核心文件差异都会中止部署。
 
 如果服务还需要新的环境变量、Compose 或 systemd 配置，单独备份并重建该服务，再把网关切换过来。先确认本机后端可用：
 

@@ -64,13 +64,31 @@
 | `routes.caddy` | HTTPS 主站路径、API 转发、Cookie Path、隐藏路由 |
 | `sites.caddy` | 旧 HTTP 端口到新 HTTPS 路径的 `308` 跳转 |
 | `assets.py` | 子路径前端适配、首页注入、Cookie/API 兼容 |
+| `sync-gateway-core.ps1` | 从 ECS 同步生产版 `assets.py` 与 `routes.caddy`，也提供只读部署预检 |
 | `install.sh` | 备份、校验、安装、重启和失败自动回滚 |
-| `deploy.ps1` | 从当前 Windows 工作区上传并执行安装 |
+| `deploy.ps1` | 预检核心文件一致后，从当前 Windows 工作区上传并执行安装 |
 
-在仓库根目录部署本轮改动：
+`assets.py` 与 `routes.caddy` 承载 Center、ServerMaster、FRP 等服务的生产适配，可能比仓库提交更新。**每次部署前都必须先把这两个文件从 ECS 同步回本地并提交差异**：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\deploy\ecs-https\sync-gateway-core.ps1 -Target servermaster
+git diff -- deploy/ecs-https/assets.py deploy/ecs-https/routes.caddy
+git add deploy/ecs-https/assets.py deploy/ecs-https/routes.caddy
+git commit -m "chore(ecs): sync production gateway core"
+```
+
+确认同步结果后再部署本次改动：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\deploy\ecs-https\deploy.ps1
+```
+
+`deploy.ps1` 会先以只读模式比较本地与 ECS 的 `assets.py`、`routes.caddy`。任一文件不一致都会中止部署，避免用旧副本覆盖线上较新的适配规则。`sync-gateway-core.ps1` 只同步这两个生产核心文件；`portal.js`、`portal.css`、`portal.json` 等本次功能文件仍由开发者维护并随正常部署上传。
+
+只有确实要升级网关核心适配器时，才在完成上述同步、重新应用改动并审阅差异后显式传入 `-AllowCoreChanges`：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\deploy\ecs-https\deploy.ps1 -AllowCoreChanges
 ```
 
 只改首页服务卡片时，编辑 `portal.json` 后重新部署即可。新增服务还需要登记 Caddy 路径，详见 [新服务路由注册指南](./new-service-routes.md)。

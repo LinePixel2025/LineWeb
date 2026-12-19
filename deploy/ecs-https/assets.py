@@ -136,33 +136,10 @@ def get_asset(path):
         return body, mime, headers
     if path.startswith("/servermaster/"):
         asset = path.removeprefix("/servermaster") or "/"
-        if asset in {"/app.js", "/xterm-chunk.js", "/addon-fit-chunk.js", "/manage.js"}:
-            body, mime, headers = upstream(SERVERMASTER, asset)
-            if asset == "/manage.js":
-                body = body.replace(b"fetch('/manage'", b"fetch('/servermaster/manage'")
-            else:
-                if body.count(b"window.location.pathname") != 2 or b"/api/" not in body:
-                    raise ValueError("ServerMaster browser bundle changed; review its path adapter")
-                pathname = b'window.location.pathname.replace(/^\\/servermaster(?=\\/|$)/,"")||"/"'
-                body = body.replace(b"window.location.pathname", pathname)
-                body = body.replace(b"/api/", b"/servermaster/api/")
-                body = body.replace(b"/terminal`", b"/servermaster/terminal`")
-                marker = b"history.replaceState({},``,e):window.history.pushState({},``,e)"
-                if body.count(marker) != 1:
-                    raise ValueError("ServerMaster history helper changed; review its path adapter")
-                body = body.replace(marker, b"history.replaceState({},``,__ecsPath(e)):window.history.pushState({},``,__ecsPath(e))")
-                helper = b'const __ecsPath=e=>{e=String(e||"/");return e==="/servermaster"||e.startsWith("/servermaster/")?e:"/servermaster"+(e.startsWith("/")?e:"/"+e)};'
-                body = helper + body
-            return body, mime, headers
-        if asset == "/style.css":
-            return upstream(SERVERMASTER, asset)
-        if "." in asset.rsplit("/", 1)[-1]:
+        if ".." in asset.split("/"):
             raise FileNotFoundError(path)
-        body, mime, headers = upstream(SERVERMASTER, asset)
-        if mime != "text/html":
-            raise FileNotFoundError(path)
-        body = body.replace(b'="/app.js"', b'="/servermaster/app.js"').replace(b'="/style.css"', b'="/servermaster/style.css"')
-        return body, mime, headers
+        # ServerMaster 1.11+ owns all of its subpath URLs. Pass assets and HTML through unchanged.
+        return upstream(SERVERMASTER, asset)
     if path.startswith("/frp/"):
         asset = path.removeprefix("/frp/") or "index.html"
         if asset == "accounts/":
