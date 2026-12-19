@@ -8,7 +8,10 @@
   let contentToken = ''
   let contentLoading = false
 
-  rootElement.classList.add('ecs-clean')
+  function isAdminWorkspace() {
+    const path = location.pathname
+    return path === '/admin' || path.startsWith('/admin/') || path === '/personal-space'
+  }
 
   function el(tag, className, text) {
     const node = document.createElement(tag)
@@ -109,7 +112,7 @@
   }
 
   function applySidebar() {
-    const nav = document.querySelector('.gh-layout-root:not(.gh-layout-root--auth) .gh-sidebar .gh-sidebar-nav')
+    const nav = document.querySelector('.gh-layout-root:not(.gh-layout-root--auth):not(.gh-layout-root--admin) .gh-sidebar .gh-sidebar-nav')
     if (!nav) return
     if (nav.dataset.ecsNav !== 'true') nav.dataset.ecsNav = 'true'
     let custom = nav.querySelector(':scope > .ecs-sidebar-section')
@@ -322,6 +325,11 @@
     if (rendering) return
     rendering = true
     try {
+      // 管理后台使用自己的信息架构；ECS 工作台覆盖层只作用于主站。
+      if (isAdminWorkspace()) {
+        rootElement.classList.remove('ecs-clean')
+        return
+      }
       if (rootElement.hasAttribute('data-lw-theme')) rootElement.removeAttribute('data-lw-theme')
       if (!rootElement.classList.contains('ecs-clean')) rootElement.classList.add('ecs-clean')
       applySidebar()

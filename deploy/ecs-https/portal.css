@@ -18,7 +18,7 @@ html.ecs-clean .gh-footer-links a[href="/features"] {
   display: none !important;
 }
 
-html.ecs-clean .gh-sidebar-nav[data-ecs-nav="true"] > .gh-sidebar-section:not(.ecs-sidebar-section) {
+html.ecs-clean .gh-layout-root:not(.gh-layout-root--admin) .gh-sidebar-nav[data-ecs-nav="true"] > .gh-sidebar-section:not(.ecs-sidebar-section) {
   display: none !important;
 }
 
