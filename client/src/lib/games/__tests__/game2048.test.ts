@@ -464,7 +464,7 @@ describe('确定性', () => {
 describe('catalog：游戏大厅目录', () => {
   it('第一款是主打游戏：开心农场', () => {
     expect(GAME_CATALOG.length).toBeGreaterThanOrEqual(7)
-    expect(GAME_CATALOG.length).toBeLessThanOrEqual(12)
+    expect(GAME_CATALOG.length).toBeLessThanOrEqual(14)
 
     const first = GAME_CATALOG[0]
     expect(first.id).toBe('farm')
@@ -512,6 +512,7 @@ describe('catalog：游戏大厅目录', () => {
       'uno',
       'xiangqi',
       'parkour',
+      'racing',
     ])
     expect(COMING_SOON_GAMES.every((game) => game.status === 'coming-soon')).toBe(true)
     expect(PLAYABLE_GAMES.length + COMING_SOON_GAMES.length).toBe(GAME_CATALOG.length)

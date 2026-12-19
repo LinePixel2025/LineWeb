@@ -21,9 +21,12 @@ interface GameStatsValue {
   ready: boolean
   imported: boolean
   getStat: (game: string, variant?: string) => GameStatDto | null
-  recordResult: (input: SoloResultInput) => void
+  /** 上报战绩并返回服务端结算结果（未登录 / 游戏关闭时返回 null） */
+  recordResult: (input: SoloResultInput) => Promise<GameStatsRecordResult | null>
   refresh: () => Promise<void>
 }
+
+export type GameStatsRecordResult = { stat: GameStatDto; points?: GamePointsResult }
 
 const GameStatsContext = createContext<GameStatsValue | null>(null)
 
@@ -92,19 +95,21 @@ export function GameStatsProvider({ children }: { children: ReactNode }) {
     return stats[keyOf(game, variant)] ?? null
   }, [stats])
 
-  const recordResult = useCallback((input: SoloResultInput) => {
-    if (!userId || !gamesEnabled) return
+  const recordResult = useCallback((input: SoloResultInput): Promise<GameStatsRecordResult | null> => {
+    if (!userId || !gamesEnabled) return Promise.resolve(null)
     const key = keyOf(input.game, input.variant)
     setStats((prev) => ({ ...prev, [key]: applySoloResult(prev[key] ?? null, input) }))
-    void api.post<{ stat: GameStatDto; points?: GamePointsResult }>('/game-stats/result', input)
+    return api.post<GameStatsRecordResult>('/game-stats/result', input)
       .then((data) => {
         if (data?.stat) setStats((prev) => ({ ...prev, [key]: data.stat }))
         // 服务端已统一结算积分：刷新余额 / 排名 / 累计获得
         if (data?.points) void pointsRefresh()
+        return data
       })
       .catch((err) => {
         console.warn('[gameStats] 上报战绩失败：', err instanceof Error ? err.message : err)
         void refresh().catch(() => {})
+        return null
       })
   }, [userId, gamesEnabled, refresh, pointsRefresh])
 

@@ -79,6 +79,8 @@ export const GAME_XIANGQI_ONLINE_ROUTE = '/games/xiangqi/online'
 export const GAME_PARKOUR_ROUTE = '/games/parkour'
 /** 霓虹跑酷联机（2–6 人）大厅路由 */
 export const GAME_PARKOUR_ONLINE_ROUTE = '/games/parkour/online'
+/** 暮光飞驰（3D 赛车）单机路由 */
+export const GAME_RACING_ROUTE = '/games/racing'
 /** 开心农场路由（单机经营 + 站内偷菜，无实时对局） */
 export const GAME_FARM_ROUTE = '/games/farm'
 
@@ -216,6 +218,17 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     playable: true,
     route: GAME_PARKOUR_ROUTE,
     onlineRoute: GAME_PARKOUR_ONLINE_ROUTE,
+  },
+  {
+    id: 'racing',
+    name: '暮光飞驰',
+    description: '3D 暮光海岸赛车：三款赛车、三条环线，漂移蓄力、氮气加速与尾流超车；与五位车手争夺领奖台，成绩接入账号纪录与 LineWeb 排行榜。',
+    icon: '🏁',
+    modes: ['single'],
+    status: 'available',
+    playable: true,
+    route: GAME_RACING_ROUTE,
+    onlineRoute: null,
   },
 ]
 

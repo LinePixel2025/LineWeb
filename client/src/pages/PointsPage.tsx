@@ -114,6 +114,7 @@ const GAME_LABELS: Record<string, string> = {
   uno: 'UNO',
   xiangqi: '中国象棋',
   parkour: '霓虹跑酷',
+  racing: '暮光飞驰',
   farm: '开心农场',
 }
 

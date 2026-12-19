@@ -32,6 +32,7 @@ const GAME_LABELS: Array<{ key: string; label: string }> = [
   { key: 'uno', label: 'UNO' },
   { key: 'xiangqi', label: '中国象棋' },
   { key: 'parkour', label: '霓虹跑酷' },
+  { key: 'racing', label: '暮光飞驰' },
 ]
 
 const RARITY_LABELS: Record<ShopRarity, string> = {

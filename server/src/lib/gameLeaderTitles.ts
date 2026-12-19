@@ -17,6 +17,7 @@ export const GAME_DISPLAY_NAMES: Record<GameKey, string> = {
   uno: 'UNO',
   xiangqi: '中国象棋',
   parkour: '霓虹跑酷',
+  racing: '暮光飞驰',
 }
 
 export interface LeaderTitleDto {

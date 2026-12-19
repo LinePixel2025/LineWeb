@@ -90,7 +90,7 @@ function assertEqual(actual: unknown, expected: unknown, label: string): void {
    积分规则
    ============================================================ */
 
-assertEqual(GAME_KEYS.length, 10, '10 款游戏共用一套积分')
+assertEqual(GAME_KEYS.length, 11, '11 款游戏共用一套积分')
 for (const key of GAME_KEYS) {
   const rule = DEFAULT_GAME_RULES[key]
   assert(!!rule, `${key} 有默认规则`)
@@ -112,6 +112,9 @@ assertEqual(computeGamePoints('snake', snakeRule, {}), -2, '贪吃蛇未上报�
 
 const parkourRule = DEFAULT_GAME_RULES.parkour
 assertEqual(computeGamePoints('parkour', parkourRule, { score: 5000 }), 36, '跑酷参与 6 + 表现封顶 30')
+const racingRule = DEFAULT_GAME_RULES.racing
+assertEqual(computeGamePoints('racing', racingRule, { outcome: 'win', score: 900 }), 31, '赛车夺冠 24 + 表现加成 7')
+assertEqual(computeGamePoints('racing', racingRule, { outcome: 'draw', score: 420 }), 7, '赛车完赛 4 + 表现加成 3')
 
 assertEqual(applyDailyCap(25, 0, 120), 25, '每日上限内全额发放')
 assertEqual(applyDailyCap(25, 110, 120), 10, '每日上限截断正收益')

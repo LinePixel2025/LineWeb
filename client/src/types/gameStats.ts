@@ -11,6 +11,7 @@ export type GameKey =
   | 'uno'
   | 'xiangqi'
   | 'parkour'
+  | 'racing'
 
 export type GameOutcome = 'win' | 'loss' | 'draw'
 

@@ -16,6 +16,7 @@ export const GAME_KEYS = [
   'uno',
   'xiangqi',
   'parkour',
+  'racing',
 ] as const
 
 export type GameKey = typeof GAME_KEYS[number]
@@ -33,6 +34,7 @@ export const GAME_VARIANTS: Record<GameKey, readonly string[]> = {
   uno: ['solo', 'online'],
   xiangqi: ['solo', 'online'],
   parkour: ['solo', 'online'],
+  racing: ['harbor', 'ridge', 'metro'],
 }
 
 const SOLO_VARIANTS: Record<GameKey, readonly string[]> = {
@@ -46,6 +48,7 @@ const SOLO_VARIANTS: Record<GameKey, readonly string[]> = {
   uno: ['solo'],
   xiangqi: ['solo'],
   parkour: ['solo'],
+  racing: ['harbor', 'ridge', 'metro'],
 }
 
 const OUTCOME_REQUIRED: readonly GameKey[] = [
@@ -55,6 +58,7 @@ const OUTCOME_REQUIRED: readonly GameKey[] = [
   'liar',
   'uno',
   'xiangqi',
+  'racing',
 ]
 
 const SCORE_CAPS: Partial<Record<GameKey, number>> = {
@@ -62,6 +66,7 @@ const SCORE_CAPS: Partial<Record<GameKey, number>> = {
   snake: 10_000_000,
   jump: 1_000_000,
   parkour: 5_000_000,
+  racing: 100_000,
 }
 
 const MAX_TIME_MS = 24 * 60 * 60 * 1000
@@ -169,7 +174,7 @@ export function validateSoloResult(input: SoloResultInput): string | null {
     if (Math.abs(input.scoreDelta) > MAX_ABS_DELTA) return '积分超出允许范围'
   }
   if (input.timeMs !== undefined) {
-    if (game !== 'minesweeper') return '该游戏不接受用时'
+    if (game !== 'minesweeper' && game !== 'racing') return '该游戏不接受用时'
     if (!isNonNegativeInt(input.timeMs) || input.timeMs > MAX_TIME_MS) return '用时超出允许范围'
   }
   if (input.distanceM !== undefined) {
@@ -213,7 +218,11 @@ export function buildSoloDelta(input: SoloResultInput): GameStatDelta {
   if (input.scoreDelta !== undefined) {
     delta.scoreTotal = (delta.scoreTotal ?? 0) + input.scoreDelta
   }
-  if (input.timeMs !== undefined && input.outcome === 'win' && input.timeMs > 0) {
+  if (
+    input.timeMs !== undefined
+    && input.timeMs > 0
+    && (input.outcome === 'win' || input.game === 'racing')
+  ) {
     delta.bestTimeMs = input.timeMs
   }
   if (input.distanceM !== undefined) delta.bestDistance = input.distanceM

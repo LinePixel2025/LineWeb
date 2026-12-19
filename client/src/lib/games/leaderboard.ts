@@ -45,6 +45,11 @@ export const LEADERBOARD_GAMES: LeaderboardGame[] = [
     { key: 'solo', label: '单机', metricLabel: '最远距离', unit: 'm' },
     { key: 'online', label: '联机', metricLabel: '最远距离', unit: 'm' },
   ] },
+  { id: 'racing', name: '暮光飞驰', variants: [
+    { key: 'harbor', label: '海湾暮光', metricLabel: '最快完赛', unit: '秒' },
+    { key: 'ridge', label: '茶山云脊', metricLabel: '最快完赛', unit: '秒' },
+    { key: 'metro', label: '中环夜灯', metricLabel: '最快完赛', unit: '秒' },
+  ] },
 ]
 
 export function leaderboardGame(game: string | null): LeaderboardGame {

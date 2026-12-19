@@ -84,6 +84,7 @@ export const DEFAULT_GAME_RULES: Record<GameKey, GamePointRule> = {
   uno: { win: 22, loss: -8, draw: 2, participation: 0, scoreDivisor: 0, scoreBonusMax: 0, dailyCap: 200, dailyLossCap: 30 },
   xiangqi: { win: 35, loss: -12, draw: 4, participation: 0, scoreDivisor: 0, scoreBonusMax: 0, dailyCap: 240, dailyLossCap: 40 },
   parkour: { win: 0, loss: -2, draw: 0, participation: 6, scoreDivisor: 100, scoreBonusMax: 30, dailyCap: 120, dailyLossCap: 20 },
+  racing: { win: 24, loss: -2, draw: 4, participation: 0, scoreDivisor: 120, scoreBonusMax: 20, dailyCap: 160, dailyLossCap: 20 },
 }
 
 export const DEFAULT_FARM_RULE: FarmPointRule = {

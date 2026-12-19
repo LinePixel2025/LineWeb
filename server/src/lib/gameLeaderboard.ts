@@ -44,6 +44,7 @@ add('2048', ['solo', 'online'], 'bestScore', 'desc', '最高分', '分')
 add('snake', ['solo', 'online'], 'bestScore', 'desc', '最高分', '分')
 add('jump', ['solo', 'online'], 'bestScore', 'desc', '最高分', '分')
 add('parkour', ['solo', 'online'], 'bestDistance', 'desc', '最远距离', 'm')
+add('racing', ['harbor', 'ridge', 'metro'], 'bestTimeMs', 'asc', '最快完赛', '秒')
 // 扫雷单机按最短用时，联机按胜场
 add('minesweeper', ['beginner', 'intermediate', 'expert'], 'bestTimeMs', 'asc', '最短用时', '秒')
 add('minesweeper', ['online'], 'wins', 'desc', '胜场', '场')
@@ -82,6 +83,7 @@ export const SOLO_LEADER_VARIANTS: Record<GameKey, string> = {
   uno: 'solo',
   xiangqi: 'solo',
   parkour: 'solo',
+  racing: 'harbor',
 }
 
 /** 单机榜一对应的排序指标（无效游戏返回 null） */
@@ -108,4 +110,3 @@ export function leaderboardWhere(metric: LeaderboardMetric): Record<string, unkn
   }
   return where
 }
-
