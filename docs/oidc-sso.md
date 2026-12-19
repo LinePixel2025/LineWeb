@@ -18,6 +18,21 @@
 
 统一登录继承站点的第三方应用授权功能开关。LineWeb 不按角色或用户名单限制登录。**登录成功只证明身份**，服务仍需检查自己的账号状态和访问权限。角色字段仅代表 LineWeb 角色。
 
+### 命令行注册
+
+Agent 可以使用 Node.js 22 或更新版本运行独立脚本。下载后先查看 `--help`，再由执行环境的密钥管理器注入 `LINEWEB_ADMIN_TOKEN`。该变量需要管理员账号的登录令牌，普通账号和应用令牌无法注册。命令与管理面板使用同一个注册接口，注册成功后可在 `/admin/apps` 查看、编辑、停用或重置密钥。
+
+```sh
+curl -fSLo oidc-register.mjs https://120.24.223.65/oidc-register.mjs
+node oidc-register.mjs register --name "Example Service" --redirect-uri https://service.example.org/auth/lineweb/callback --client-type confidential --mode once --field email --output ./oidc-credentials.json
+```
+
+命令支持重复提供 `--redirect-uri` 和 `--field`。`--mode` 可选 `once`（首次确认）、`silent`（完全无感）和 `always`（每次确认）。`--field` 可选 `picture`、`email`、`role`，默认只共享用户 ID 和用户名。自建站点通过 `--server` 指定入口来源。本地开发也可直接运行仓库中的 [`oidc-register.mjs`](../client/public/oidc-register.mjs)。
+
+标准输出是一行 JSON，包含 `clientId`、`issuer`、`discovery` 和注册信息。机密客户端必须指定 `--output`，客户端密钥只写入该新建文件。命令不会覆盖现有文件。请将该文件保存在受保护的位置，避免纳入版本控制。公开客户端用 `--client-type public`，可省略 `--output`。如果请求超时或返回结果不确定，先到管理面板检查是否已经注册，必要时重置密钥。
+
+此命令通过 `POST /api/oauth/clients` 注册，适用于有管理员授权的自动化流程。
+
 ## 2. 确认方式与身份字段
 
 | 模式 | 已登录用户首次访问 | 再次访问 | 新增本次请求的共享字段 |
@@ -52,7 +67,7 @@
 | `GET /oidc/jwks` | RS256 验签公钥，支持多个 `kid` |
 | `GET /oidc/userinfo` 或 `POST /oidc/userinfo` | `Authorization: Bearer <access_token>`，返回获准的资料 |
 
-授权码有效期 5 分钟，只能使用一次。ID Token 有效期 5 分钟，UserInfo 访问令牌有效期 10 分钟。首版只提供授权码流程和 query 回调，不提供 OIDC 刷新令牌、动态客户端注册或联动退出。使用默认 `prompt` 即可复用 LineWeb 登录。显式传 `consent` 会要求确认，传 `none` 时需要登录或交互会返回错误。其他提示模式、`max_age` 和请求对象暂不支持。
+授权码有效期 5 分钟，只能使用一次。ID Token 有效期 5 分钟，UserInfo 访问令牌有效期 10 分钟。首版只提供授权码流程和 query 回调，不提供 OIDC 刷新令牌、开放式 OIDC 动态客户端注册或联动退出。使用默认 `prompt` 即可复用 LineWeb 登录。显式传 `consent` 会要求确认，传 `none` 时需要登录或交互会返回错误。其他提示模式、`max_age` 和请求对象暂不支持。
 
 ## 4. Node.js 接入示例
 
