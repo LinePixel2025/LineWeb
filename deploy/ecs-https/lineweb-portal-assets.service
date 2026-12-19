@@ -1,0 +1,16 @@
+[Unit]
+Description=LineWeb gateway homepage and subpath assets
+After=network.target
+
+[Service]
+User=frp-panel
+Group=frp-panel
+ExecStart=/usr/bin/python3 /etc/frp-panel/ecs-https/assets.py
+Restart=on-failure
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target

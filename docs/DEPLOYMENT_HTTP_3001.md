@@ -1,5 +1,7 @@
 # LineWeb 部署指南 — 阿里云 ECS（1Panel + Docker Compose）
 
+> **历史存档（2026-12-19 标记）**：本文的 Cloudflare Tunnel、`web.linetech.online`、明文 `3001/8780` 与 `18080` 入口均已被 ECS 统一 HTTPS 网关取代。当前生产拓扑、端口与操作以 [ECS HTTPS 与 LineWeb 路由](ecs-https/README.md) 为准，本文仅保留旧步骤供追溯。
+
 > **现状（2026-09-27 实测）**：生产运行在**阿里云 ECS（Ubuntu 24.04，公网 IP `<ECS 公网 IP>`）**，由 **1Panel 管理 + Docker Compose 部署**：
 > Express 容器（`:3001`）提供前端与 API，**PostgreSQL 16 容器**提供数据库（不是 SQLite）。
 > **公网入口是 `https://web.linetech.online`**（Cloudflare Tunnel 出站隧道，HTTPS 由 Cloudflare 边缘证书提供）；IP 直连 `http://<ECS 公网 IP>:3001` 作为备用入口保留。

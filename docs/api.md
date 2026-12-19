@@ -30,12 +30,12 @@ LineWeb API 提供个人网站/CMS 的全部功能，包括 **认证、文章、
 
 | 属性 | 值 |
 |---|---|
-| 基础 URL | 生产 `https://web.linetech.online/api`（Cloudflare Tunnel，HTTPS） / 开发 `http://localhost:3001/api`。IP 直连 `http://<ECS 公网 IP>:3001/api` 为备用入口（明文） |
+| 基础 URL | 生产 `https://120.24.223.65/api`（ECS Caddy HTTPS） / 开发 `http://localhost:3001/api`。生产环境不再开放明文备用入口 |
 | 数据格式 | JSON（请求 `Content-Type: application/json`，响应 `application/json`） |
 | 认证方式 | 只有一种：**账号登录令牌**（`Authorization: Bearer <token>`），由 `POST /api/auth/login` 签发 |
 | 分页 | 统一 `page` + `limit` 参数，响应含 `total` / `page` / `pageCount` |
 
-> **部署约束**：生产部署在**阿里云 ECS（Ubuntu）+ 1Panel + Docker Compose** 上（Express + PostgreSQL 16 容器），公网入口为 **`https://web.linetech.online`**（Cloudflare Tunnel，HTTPS 由 Cloudflare 提供）；IP 直连 `http://<ECS 公网 IP>:3001` 为明文备用入口。域名走隧道的原因是阿里云大陆节点会按 HTTP `Host` 头拦截未备案域名（403 `Non-compliance ICP Filing`）。详见 `docs/DEPLOYMENT_HTTP_3001.md`。
+> **部署约束**：生产部署在**阿里云 ECS + Docker Compose** 上（Express + PostgreSQL 16 容器），Caddy 统一提供 HTTPS，LineWeb 公网入口为 **`https://120.24.223.65`**。Express 只绑定 ECS 本机 `127.0.0.1:18780`，旧 `8780` 仅返回 HTTPS 跳转。当前拓扑与迁移见 [ECS HTTPS 文档](ecs-https/README.md)，`docs/DEPLOYMENT_HTTP_3001.md` 与 Cloudflare Tunnel 文档为历史存档。
 
 > **凭证变更（2026-09）**：API Key（`X-API-Key` / `lw_` 前缀、`/api/api-keys` 全部端点）与屏幕时间 Token（`X-Screen-Time-Token` / `st_` 前缀、`/api/health/tokens`、`/api/health/screen-time/data`、`/api/health/daily-goal/data`）**已全部移除**，数据库表 `api_keys`、`screen_time_tokens` 已删除，旧密钥一律失效。第三方程序请改为账号登录换取令牌。
 

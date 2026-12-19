@@ -1,0 +1,166 @@
+redir /center /center/ 308
+handle /center/* {
+	@centerScripts path_regexp centerScripts ^/center/assets/.*\.js$
+	handle @centerScripts {
+		reverse_proxy 127.0.0.1:17411
+	}
+	handle_path /center/* {
+		reverse_proxy 127.0.0.1:18787
+	}
+}
+
+redir /classmessage /classmessage/ 308
+handle /classmessage/* {
+	@classPages path /classmessage/ /classmessage/index.html /classmessage/admin /classmessage/admin.html /classmessage/reply /classmessage/reply.html /classmessage/reply.js
+	handle @classPages {
+		reverse_proxy 127.0.0.1:17411
+	}
+	handle_path /classmessage/* {
+		reverse_proxy 127.0.0.1:18788 {
+			flush_interval -1
+		}
+	}
+}
+
+redir /frp /frp/ 308
+redir /frp/accounts /frp/accounts/ 308
+redir /accounts /frp/accounts/ 308
+redir /accounts/* /frp{uri} 308
+handle /frp/* {
+	header {
+		Cache-Control "no-store"
+		Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"
+		Referrer-Policy "no-referrer"
+		X-Content-Type-Options "nosniff"
+	}
+	@crossOriginFrpWrite {
+		method POST PUT PATCH DELETE
+		not header Origin https://{$FRP_PANEL_HOST}
+	}
+	@frpAccountPages path /frp/accounts/*
+	@frpClientApi path /frp/api/status /frp/api/store/proxies /frp/api/store/proxies/* /frp/api/store/visitors /frp/api/store/visitors/* /frp/api/proxy/*/config /frp/api/visitor/*/config
+	route {
+		respond @crossOriginFrpWrite 403
+		handle_path /frp/account-api/* {
+			rewrite * /account-api{uri}
+			request_body {
+				max_size 4KB
+			}
+			reverse_proxy 127.0.0.1:17410
+		}
+		handle @frpAccountPages {
+			forward_auth 127.0.0.1:17410 {
+				uri /auth/admin
+			}
+			reverse_proxy 127.0.0.1:17411
+		}
+		forward_auth 127.0.0.1:17410 {
+			uri /auth/verify
+		}
+		handle @frpClientApi {
+			uri strip_prefix /frp
+			reverse_proxy 127.0.0.1:17400 {
+				header_up Authorization "Basic {$FRP_PANEL_UPSTREAM_AUTH}"
+			}
+		}
+		handle /frp/api/* {
+			respond 404
+		}
+		handle {
+			reverse_proxy 127.0.0.1:17411
+		}
+	}
+}
+
+redir /zhiyou /zhiyou/ 308
+handle /zhiyou/* {
+	@zhiyouDirect {
+		path /zhiyou/api/* /zhiyou/favicon.svg /zhiyou/assets/*
+		not path_regexp zhiyouBundle ^/zhiyou/assets/index-[\w-]+\.js$
+	}
+	handle @zhiyouDirect {
+		uri strip_prefix /zhiyou
+		reverse_proxy 127.0.0.1:18789 {
+			header_down Set-Cookie "(?i);\s*Path=/([;]|$)" "; Path=/zhiyou/${1}"
+			flush_interval -1
+		}
+	}
+	handle {
+		reverse_proxy 127.0.0.1:17411
+	}
+}
+
+redir /panel /panel/ 308
+handle /panel/* {
+	@panelBackend path /panel/api/*
+	handle @panelBackend {
+		uri strip_prefix /panel
+		reverse_proxy 127.0.0.1:18790 {
+			header_down Set-Cookie "(?i);\s*Path=/([;]|$)" "; Path=/panel/${1}"
+		}
+	}
+	handle {
+		reverse_proxy 127.0.0.1:17411
+	}
+}
+
+redir /servermaster /servermaster/ 308
+redir /oauth/authorize /servermaster{uri} 308
+@servermasterLegacyPages path /verify-email /reset-password /accept-invite /accept-transfer
+redir @servermasterLegacyPages /servermaster{uri} 308
+handle /servermaster/* {
+	@servermasterBackend {
+		path /servermaster/api/* /servermaster/terminal /servermaster/manage /servermaster/enroll /servermaster/enroll/* /servermaster/sync /servermaster/audit/* /servermaster/updates/* /servermaster/install-agent.sh /servermaster/mode /servermaster/healthz /servermaster/mcp /servermaster/oauth/* /servermaster/.well-known/*
+	}
+	handle @servermasterBackend {
+		uri strip_prefix /servermaster
+		reverse_proxy 127.0.0.1:18700 {
+			header_down Set-Cookie "(?i);\s*Path=/([;]|$)" "; Path=/servermaster/${1}"
+		}
+	}
+	handle {
+		reverse_proxy 127.0.0.1:17411
+	}
+}
+
+@servermasterProtocol {
+	path /mcp /oauth/token /oauth/register /oauth/revoke /.well-known/oauth-authorization-server /.well-known/oauth-protected-resource
+}
+handle @servermasterProtocol {
+	reverse_proxy 127.0.0.1:18700
+}
+
+@retiredLineWebFeatures {
+	path /games /games/* /pets /pets/* /raid /raid/* /lottery /lottery/* /stocks /stocks/* /bank /bank/* /company /company/* /crisis /crisis/* /themes /themes/* /points /points/*
+}
+redir @retiredLineWebFeatures / 302
+
+handle_path /ecs-portal/* {
+	rewrite * /portal{uri}
+	reverse_proxy 127.0.0.1:17411
+}
+
+@untrustedProxy path /proxy /proxy/* /proxy-ws /proxy-ws/* /proxy-ws-http /proxy-ws-http/*
+handle @untrustedProxy {
+	respond "This feature requires a separate origin." 403
+}
+
+@home path /
+handle @home {
+	rewrite * /home
+	reverse_proxy 127.0.0.1:17411
+}
+
+@linewebDocument {
+	method GET HEAD
+	header Accept *text/html*
+}
+handle @linewebDocument {
+	reverse_proxy 127.0.0.1:17411
+}
+
+handle {
+	reverse_proxy 127.0.0.1:18780 {
+		flush_interval -1
+	}
+}

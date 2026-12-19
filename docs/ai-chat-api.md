@@ -27,7 +27,7 @@ AI 对话是由**站内后端统一代理**的通用对话功能（用户无需�
 
 | 项 | 说明 |
 |---|---|
-| 基础 URL | `/api`（开发 `http://localhost:3001/api`，生产 `https://web.linetech.online/api`） |
+| 基础 URL | `/api`（开发 `http://localhost:3001/api`，生产 `https://120.24.223.65/api`） |
 | 凭证 | 账号登录令牌：`Authorization: Bearer <token>`（`POST /api/auth/login` 获取） |
 | 匿名访问 | **不支持**：全部端点要求登录（路由不在 `publicApiPaths` 白名单，未登录 401） |
 | 应用令牌 | **不可用**：`/api/ai-chat/*` 不在 OAuth 应用端点白名单（`APP_ENDPOINT_RULES`），一律 403 |

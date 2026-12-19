@@ -4,6 +4,16 @@
 **提交：** f434518
 **分支：** master
 
+## 当前生产部署（2026-12-19，优先于下文历史描述）
+
+- ECS `120.24.223.65` 由 Caddy 在 `443` 统一提供 HTTPS，Let's Encrypt IP 证书自动续签。LineWeb 入口是 `https://120.24.223.65/`，容器宿主端口只绑定 `127.0.0.1:18780 → 3001`。
+- 统一子路径：`/center/` Aurora Center、`/classmessage/` 班级留言、`/zhiyou/` 知游、`/mcsm/` MCSManager、`/frp/` FRP 管理、`/servermaster/` ServerMaster、`/panel/` 1Panel。
+- 旧网页端口 `8700/8780/8787/8788/18080` 只由 Caddy 监听并返回 `308` 到对应 HTTPS 路径。后端私有端口为 `18700/18780/18787/18788/18789/18790`。
+- MCSManager 主程序不在 ECS 上。ECS 只运行 `/mcsm/` HTTPS 网关与 `frp-mcsm-visitor.service`，`127.0.0.1:17433/17444` 是 frpc 隧道入口，真正实例在隧道另一端。
+- LineWeb 首页和主侧边栏由 `deploy/ecs-https/portal.js`、`portal.css`、`portal.json` 收敛为 ECS 服务、文章、网盘。游戏、积分、股市、银行、公司、危机、宠物、搜打撤、抽奖、主题与称号入口在网关层隐藏，数据表与后端 API 保留。
+- 部署入口是 `deploy/ecs-https/deploy.ps1`，安装脚本自带备份、Caddy 校验与失败回滚。完整拓扑、逐服务迁移、新服务路由注册统一见 `docs/ecs-https/README.md` 与 `docs/ecs-https/new-service-routes.md`。
+- 下文概述和部署章节中关于 Cloudflare Tunnel、域名、纯 HTTP `8780`、直接访问 `18080` 等描述属于历史记录，以本节和 `docs/ecs-https/` 为准。
+
 ## 概述
 
 个人网站/CMS 单体仓库，Apple 风格（macOS/iOS 视觉语言）的纯 CSS 前端设计系统（`.gh-*` 为历史命名空间，取值已切换为 Apple 体系）。React 19 SPA 前端，Express 4 REST API 后端，Python 3 WebSocket 文件存储节点，以及打包为 exe 的 LineWeb CLI 本地管理工具。SQLite 仅用于本地开发，生产为 PostgreSQL 16。功能：文章/评论、动态页面构建器、网盘、计算器、屏幕时间追踪（数字健康卡片，含电脑使用热力图）、AI 助手、**DeepSeek 对话（站内统一代理的多会话 AI 聊天：SSE 流式回复、图片/拍照提问、联网搜索支持 DeepSeek 官方搜索 / 博查 / Tavily、每用户每日提问上限由管理员设置，与首页 AI 助手配置相互独立）**、头像裁剪上传、用户名登录、**私信（2026-10-31 起完全自建：好友/群聊、图片与表情、引用回复、合并/逐条转发聊天记录、5 分钟撤回、已读回执、@、拍一拍、群公告、置顶与备注，全部落 Prisma 无外部依赖，WS/长轮询双通道；原 neko XMPP 接入与全员大厅已移除）**、**游戏大厅（2048、斗地主、贪吃蛇、扫雷、跳一跳、我的世界、五子棋、骗子酒馆、UNO、中国象棋、霓虹跑酷（3D 三车道），均支持对应单机 / 好友联机与无 WebSocket 轮询降级）**、**宠物（2026-10-31 起新增：花积分召唤一只 2D 小宠物——猫/狗/鸟，喂食洗澡玩耍、攒钱换装升级解锁更多动作，冷落太久会离家出走）**、**小说阅读器（2026-11-01 起新增：上传 EPUB/TXT 在线阅读——EPUB 用 vendored foliate-js 渲染、TXT 前端编码检测+正则分章，书架与 CFI/章节进度多端同步，文件计入网盘配额）**、**网易云音乐（2026-11-01 起新增：@neteasecloudmusicapienhanced/api 库挂载进 Express 进程、解灰显式关闭，每用户扫码绑定个人账号 cookie 仅存服务端，搜索/每日推荐/排行榜/歌词/播放，音频默认直连网易 CDN、直连失败自动经 `/api/music/stream` 服务器中转，封面同理走 `/api/music/image`）**、PWA。**部署：阿里云 ECS（Ubuntu，公网 IP `120.24.223.65`）上用 1Panel + Docker Compose 部署：Express :3001 容器 + PostgreSQL 16 容器，公网入口为 IP 直连 `http://120.24.223.65:8780`（宿主 8780 → 容器 3001；2026-10-31 起 Cloudflare Tunnel 已整体移除、不再使用任何域名，纯 HTTP 无 HTTPS）；存储节点运行在外部机器（容器日志实测自 `58.253.109.135` 直连接入），主动外连服务端；本地 Windows 全栈仍为开发/备用方案。**
@@ -17,6 +27,8 @@ lineweb/
 ├── storage-node/     # Python 3 WebSocket 文件存储客户端（10 个命令）→ D:/LineWebDrive，仅本地
 ├── cli/              # LineWeb CLI 本地管理工具（TS + esbuild + pkg → LineWebCLI.exe，v2.1.0）
 ├── scripts/          # 14 个运维脚本（部署、开发启动/停止、webhook、截图、屏幕时间推送）
+├── deploy/ecs-https/ # Caddy HTTPS 子路径、LineWeb 首页覆盖层、服务目录、一键部署脚本
+├── docs/ecs-https/   # 当前 ECS 拓扑、逐服务迁移指南、新服务接入文档
 ├── docs/             # 登录认证接入（auth-api.md）、第三方应用授权（app-auth-api.md）、聊天 API（chat-api.md）、游戏 API（game-api.md）、AI 对话 API（ai-chat-api.md）、搜打撤 v2 API（raid-api.md）、API 参考、Drive 部署指南、屏幕时间 API 指南、健康系统 API 指南、ECS 部署指南（DEPLOYMENT_HTTP_3001.md）
 ├── .omo/             # OpenCode 会话续传数据
 ├── .trae/            # Trae IDE 配置、项目规则

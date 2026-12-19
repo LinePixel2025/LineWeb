@@ -71,7 +71,7 @@ curl "http://localhost:3001/api/posts?page=1&limit=10" \
   -H "Authorization: Bearer <token>"
 ```
 
-生产环境把 `http://localhost:3001` 换成公网入口 `https://web.linetech.online`（Cloudflare Tunnel，HTTPS）；IP 直连 `http://<ECS 公网 IP>:3001` 为明文备用入口。
+生产环境把 `http://localhost:3001` 换成公网入口 `https://120.24.223.65`。ECS 由 Caddy 提供 HTTPS，应用后端只监听本机回环端口，旧 `8780` 仅返回跳转。
 
 ---
 
@@ -441,7 +441,7 @@ $login.user.capabilities.Count       # 9
 ### 9.3 JavaScript / TypeScript（含 401 自动重登）
 
 ```ts
-const BASE = 'https://web.linetech.online'   // 生产公网入口（Cloudflare Tunnel，HTTPS）；临时排查可用 http://120.24.223.65:3001
+const BASE = 'https://120.24.223.65'   // 生产公网入口，由 ECS Caddy 提供 HTTPS
 
 type LoginResult = {
   token: string
@@ -561,7 +561,7 @@ if __name__ == "__main__":
 - 设备令牌（`rememberDays`）请按最小权限账号申请，并设置合理天数；一旦怀疑泄漏，让该账号 `POST /api/auth/logout` 或在管理端改密码即可让所有旧令牌失效。
 - 不要在客户端缓存 `capabilities` 当作长期权限判断：服务端每次请求都会重新解析（角色变更即时生效），客户端缓存只应用于渲染。
 - 浏览器端令牌存于 `localStorage`（标准 SPA 模式，存在 XSS 风险）：请保持 CSP、避免引入不可信脚本；服务端 CSP 已由 helmet 设置。
-- 生产已通过 Cloudflare Tunnel 提供 HTTPS（`https://web.linetech.online`）；IP 直连 `http://120.24.223.65:3001` 仍是明文信道，只作备用，建议把安全组收敛到可信来源 IP。
+- 生产已通过 ECS Caddy 提供 HTTPS（`https://120.24.223.65`）。旧 `8780` 只返回 `308`，后端 `18780` 只绑定回环地址，公网应直接使用 HTTPS 入口。
 
 ---
 

@@ -1,0 +1,74 @@
+[
+  {
+    "name": "LineWeb",
+    "path": "/",
+    "icon": "LW",
+    "accent": "blue",
+    "group": "站点与工具",
+    "description": "文章、网盘与个人空间",
+    "sidebar": false
+  },
+  {
+    "name": "知游",
+    "path": "/zhiyou/",
+    "icon": "知",
+    "accent": "violet",
+    "group": "站点与工具",
+    "description": "AI 个性化学习与知识工坊",
+    "sidebar": true
+  },
+  {
+    "name": "Aurora Center",
+    "path": "/center/",
+    "icon": "A",
+    "accent": "cyan",
+    "group": "站点与工具",
+    "description": "设备、模型与服务中心",
+    "sidebar": true
+  },
+  {
+    "name": "班级留言",
+    "path": "/classmessage/",
+    "icon": "班",
+    "accent": "green",
+    "group": "站点与工具",
+    "description": "班级消息、回复与回执",
+    "sidebar": true
+  },
+  {
+    "name": "MCSManager",
+    "path": "/mcsm/",
+    "icon": "MC",
+    "accent": "amber",
+    "group": "运维管理",
+    "description": "Minecraft 服务管理面板",
+    "sidebar": true
+  },
+  {
+    "name": "ServerMaster",
+    "path": "/servermaster/",
+    "icon": "SM",
+    "accent": "indigo",
+    "group": "运维管理",
+    "description": "服务器节点、终端与更新",
+    "sidebar": true
+  },
+  {
+    "name": "FRP 管理",
+    "path": "/frp/",
+    "icon": "F",
+    "accent": "orange",
+    "group": "运维管理",
+    "description": "内网穿透代理与访问者管理",
+    "sidebar": true
+  },
+  {
+    "name": "1Panel",
+    "path": "/panel/",
+    "icon": "1P",
+    "accent": "rose",
+    "group": "运维管理",
+    "description": "ECS 主机与容器运维面板",
+    "sidebar": true
+  }
+]

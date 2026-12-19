@@ -685,7 +685,7 @@ async function pushScreenTime(accessToken, { totalSeconds, date }) {
 - **刷新令牌严格轮换**：每次刷新后立即用新值覆盖旧值；旧值一旦被重放，整条授权会被吊销。
 - **只申请必要 scope**：权限越少越容易通过审核，也能降低凭据泄露时的影响面。
 - **处理 401 / 403 的语义差异**：401 表示凭证失效（可尝试刷新，再引导重新授权）；403 表示权限不足或被停用（不要盲目重试，也不要清除用户数据）。
-- **HTTPS**：生产环境请通过 HTTPS 访问（`https://web.linetech.online` 由 Cloudflare Tunnel 提供 HTTPS），避免令牌在传输中被截获；IP 直连 `http://<ECS 公网 IP>:3001` 是明文备用入口，仅用于排查。
+- **HTTPS**：生产环境通过 `https://120.24.223.65` 访问，由 ECS Caddy 提供 HTTPS 与 Let's Encrypt IP 证书。旧 `8780` 仅返回跳转，后端只绑定本机回环端口。
 
 ---
 

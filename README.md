@@ -17,7 +17,7 @@ React 19 SPA 前端 + Express 4 REST API 后端 + Python 3 WebSocket 文件存�
 - 📊 **屏幕时间追踪** — 跨设备使用统计与目标管理
 - 🌓 **智能主题** — 亮色/暗色模式，跟随系统或手动切换
 - 📱 **响应式设计** — 桌面端与移动端完美适配
-- ☁️ **阿里云 ECS 部署** — Ubuntu 云服务器上以 1Panel + Docker Compose 承载 Express 与 PostgreSQL，公网 IP 直接访问
+- ☁️ **阿里云 ECS 统一 HTTPS** — Caddy 以 `https://120.24.223.65` 统一承载 LineWeb 与子路径服务，后端只监听本机回环端口
 - 🔗 **远程存储节点** — 存储节点仍运行在本地 Windows，文件不出本机，经 WebSocket 连接云端服务端
 
 ## 技术栈
@@ -29,30 +29,30 @@ React 19 SPA 前端 + Express 4 REST API 后端 + Python 3 WebSocket 文件存�
 | 数据库 | SQLite（本地开发） / PostgreSQL 16（生产，1Panel 上的容器） |
 | 存储节点 | Python 3 + websockets 库，WebSocket 二进制流传输 |
 | 设计 | Apple 风格（macOS/iOS 视觉语言），CSS 变量令牌、`.gh-*` 组件命名空间和 light/dark/auto 主题 |
-| 部署 | 阿里云 ECS（Ubuntu）：1Panel + Docker Compose，Express + PostgreSQL 16 容器；存储在本地 Windows |
+| 部署 | 阿里云 ECS：Caddy 统一 HTTPS 网关，LineWeb 容器绑定 `127.0.0.1:18780`，PostgreSQL 16 容器与外部存储节点；详见 [ECS HTTPS 文档](docs/ecs-https/README.md) |
 
 ## 架构
 
-```
-┌──────────────┐     HTTPS/API     ┌────────────────────────┐     WebSocket      ┌──────────────────┐
-│  浏览器        │ ◄──────────────► │  Cloudflare 边缘        │                    │  Storage Node    │
-│  (React SPA)  │ web.linetech.online│  ↓ Cloudflare Tunnel  │                    │  (Python)        │
-└──────────────┘                  └───────────┬────────────┘                    │  本地 Windows     │
-                                              │ 隧道（出站 7844）                  │  D:/LineWebDrive │
-┌──────────────┐     HTTP/API      ┌───────────▼────────────┐     WebSocket      └──────────────────┘
-│  浏览器(备用)  │ ◄──────────────► │  阿里云 ECS (Ubuntu)    │ ◄───────────────►  ws:// 或 wss://
-│               │   公网 IP :3001   │  1Panel + Docker Compose│   /ws/storage
-└──────────────┘                  │  Express 容器          │
-                                   │  + PostgreSQL 16 容器   │
-                                   └────────────────────────┘
+```text
+浏览器
+  │ HTTPS 443
+  ▼
+ECS Caddy :443
+  ├── /                 → 127.0.0.1:18780 → LineWeb Express 容器 → PostgreSQL 16
+  ├── /center/          → 127.0.0.1:18787 → Aurora Center
+  ├── /classmessage/    → 127.0.0.1:18788 → ClassMessage
+  ├── /zhiyou/          → 127.0.0.1:18789 → 知游
+  ├── /servermaster/    → 127.0.0.1:18700 → ServerMaster
+  ├── /panel/           → 127.0.0.1:18790 → 1Panel
+  ├── /frp/             → FRP 管理服务与本机 frpc 访问者
+  └── /mcsm/            → ECS frpc 访问者 → FRP 隧道另一端 MCSManager
 
-开发：  Vite :5173 → 代理 /api → Express :3001（本地）
-生产：  阿里云 ECS 上 1Panel + Docker Compose：Express 容器 :3001 提供 client/dist + /api，PostgreSQL 16 容器提供数据库
-公网：  https://web.linetech.online（Cloudflare Tunnel → 本机 127.0.0.1:3001，HTTPS 由 Cloudflare 提供）
-        IP 直连 http://<ECS 公网 IP>:3001 作为备用入口（阿里云按 Host 头拦截未备案域名，故域名只能走隧道）
-存储：  本地 Windows 存储节点主动外连 wss://web.linetech.online/ws/storage（或直连 ws://<ECS IP>:3001/ws/storage），文件不出本机
-备用：  本地 Windows 全栈（开发/应急，见「本地方案」）
+旧网页端口 8700/8780/8787/8788/18080 由 Caddy 返回 308 到对应 HTTPS 路径。
+外部存储节点 → wss://120.24.223.65/ws/storage
+本地 Windows 全栈 → 开发与应急备用方案
 ```
+
+当前生产拓扑、端口、迁移步骤与新服务接入流程统一维护在 [ECS HTTPS 与 LineWeb 路由](docs/ecs-https/README.md)。本文旧部署章节中提到的 Cloudflare Tunnel、3001/8780 明文入口与 18080 明文 1Panel 均为历史记录。
 
 ## 快速开始
 
@@ -167,7 +167,9 @@ lineweb/
 ├── storage-node/        # Python 3 WebSocket 文件存储节点
 ├── cli/                 # LineWeb CLI 本地管理工具（打包为 exe）
 ├── scripts/             # 运维脚本（14 个）
+├── deploy/ecs-https/    # 统一 HTTPS 网关、子路径适配、首页服务目录与部署脚本
 ├── docs/                # API 文档、部署指南、设计系统文档
+├── docs/ecs-https/      # 当前生产拓扑、逐服务迁移指南与新服务路由注册
 ├── Dockerfile           # 生产使用：Docker 镜像（多阶段：vite 构建前端 + tsx 运行后端）
 ├── docker-compose.yml   # 生产使用：容器编排（Express + 外部 PostgreSQL 16，1panel-network）
 ├── nginx.conf           # 备选：Nginx/OpenResty 反向代理（启用域名 + HTTPS 后使用）
@@ -237,17 +239,23 @@ npm run docker:restart   # 重启 server 容器
 
 ## 部署（阿里云 ECS）
 
-> **现状（2026-09-27 实测）**：生产环境为**阿里云 ECS**（Ubuntu 24.04，公网 IP `<ECS 公网 IP>`），用 **1Panel 管理 + Docker Compose 部署**：Express 容器（`:3001`）+ PostgreSQL 16 容器。**公网入口是 `https://web.linetech.online`**（Cloudflare Tunnel 出站隧道，HTTPS 由 Cloudflare 提供）；**存储节点仍运行在本地 Windows 机器上**，文件保存在 `D:/LineWebDrive`，不出本机，由节点主动外连云端服务端。
+> **当前生产状态（2026-12-19）**：阿里云 ECS `120.24.223.65` 使用 Caddy 统一提供 HTTPS。LineWeb 入口为 `https://120.24.223.65/`，Express 容器宿主端只绑定 `127.0.0.1:18780`。其余网页服务挂在 `/center/`、`/classmessage/`、`/zhiyou/`、`/mcsm/`、`/frp/`、`/servermaster/`、`/panel/`。
+>
+> 当前拓扑以 [docs/ecs-https/README.md](docs/ecs-https/README.md) 为准。LineWeb 首页通过 [portal.json](deploy/ecs-https/portal.json) 展示服务卡片与侧边栏，新服务接入见 [new-service-routes.md](docs/ecs-https/new-service-routes.md)。本节下方第 1 步起的 Cloudflare Tunnel、`cloudflared`、明文 `3001/8780` 与明文 `18080` 步骤为历史部署记录，不再用于当前环境。
 
 | 组件 | 位置 | 说明 |
 |------|------|------|
-| 公网入口 | Cloudflare 边缘 | **`https://web.linetech.online`** → Cloudflare Tunnel → 本机 `127.0.0.1:3001`；IP 直连 `http://<ECS 公网 IP>:3001` 作为备用入口 |
-| 隧道连接器 | ECS | `cloudflared`（systemd 服务 `cloudflared`，开机自启），隧道 `lineweb-ecs`，出站 TCP/QUIC 7844 |
-| 1Panel 面板 | ECS `:18080` | `http://<ECS 公网 IP>:18080/lineweb_panel`，管理容器、数据库、防火墙、终端、证书。**不要绑定面板域名**（绑了会拒绝 IP 访问，见第 6 节） |
-| Express 服务端（容器 `lineweb-server-1`） | ECS，代码 `/opt/lineweb` | `3001:3001`，`restart: unless-stopped`，镜像由 `Dockerfile` 多阶段构建 |
+| 公网入口 | ECS Caddy `:443` | **`https://120.24.223.65/`**；证书由 Caddy 自动续签 |
+| HTTPS 子路径 | ECS Caddy | `/center/`、`/classmessage/`、`/zhiyou/`、`/mcsm/`、`/frp/`、`/servermaster/`、`/panel/` |
+| 1Panel 面板 | ECS `127.0.0.1:18790` | **`https://120.24.223.65/panel/`**；原 `18080` 仅返回 `308` |
+| Express 服务端（容器 `lineweb-server-1`） | ECS，代码 `/opt/lineweb` | 宿主 `127.0.0.1:18780` → 容器 `3001`；`restart: unless-stopped` |
 | React SPA | 同上 | 构建产物 `client/dist` 打进镜像，由 Express 直接托管（静态资源 + SPA fallback） |
 | PostgreSQL 16（容器 `lineweb-postgres`） | ECS，数据卷 `lineweb-pg-data` | 挂 `1panel-network`；schema 由入口脚本从 SQLite 改写为 PostgreSQL 后 `db push` + `seed` |
-| 存储节点（Python） | **本地 Windows** | 文件存 `D:/LineWebDrive`；推荐连 `wss://web.linetech.online/ws/storage`（已实测 WebSocket 101），直连 `ws://<ECS 公网 IP>:3001/ws/storage` 为备选 |
+| 存储节点（Python） | **外部机器** | 连接 `wss://120.24.223.65/ws/storage`；节点需要单独更新配置，ECS 不托管文件数据 |
+
+### 历史部署步骤（已废弃，仅存档）
+
+以下 Cloudflare Tunnel、`cloudflared` 出站隧道、公网明文端口和手动签发边缘证书步骤属于旧方案。当前环境只使用上方拓扑与 `deploy/ecs-https/deploy.ps1` 部署。
 
 ### 1. 安装 1Panel（自动装 Docker）
 

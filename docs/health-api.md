@@ -33,7 +33,7 @@
 
 | 属性 | 值 |
 |---|---|
-| 基础 URL | 生产 `https://web.linetech.online/api`（Cloudflare Tunnel，HTTPS） / 开发 `http://localhost:3001/api`。IP 直连 `http://<ECS 公网 IP>:3001/api` 为备用入口（明文） |
+| 基础 URL | 生产 `https://120.24.223.65/api`（ECS Caddy HTTPS） / 开发 `http://localhost:3001/api`。生产后端只绑定本机回环端口 |
 | 数据格式 | JSON（`Content-Type: application/json`） |
 | 认证 | 账号登录令牌 `Authorization: Bearer <token>`（**全部端点**） |
 | 日期格式 | `YYYY-MM-DD`（如 `2026-08-12`） |

@@ -1,0 +1,20 @@
+# Legacy HTTP entry points only redirect to the canonical HTTPS paths.
+http://:8700 {
+	redir https://120.24.223.65/servermaster{uri} 308
+}
+
+http://:8780 {
+	redir https://120.24.223.65{uri} 308
+}
+
+http://:8787 {
+	redir https://120.24.223.65/center{uri} 308
+}
+
+http://:8788 {
+	redir https://120.24.223.65/classmessage{uri} 308
+}
+
+http://:18080 {
+	redir https://120.24.223.65/panel/ 308
+}

@@ -1,6 +1,6 @@
 # 网盘系统配置教程
 
-> ⚠️ **现状说明（2026-09）**：本指南的 **Railway 部署章节仍为历史存档**，不再是生产部署。当前生产部署为**阿里云 ECS（Ubuntu）+ 1Panel + Docker Compose**：Express 服务端（`:3001`）容器与 **PostgreSQL 16** 容器运行在 ECS 上，构建产物 `client/dist` 打进镜像；**公网入口是 `https://web.linetech.online`（Cloudflare Tunnel，HTTPS）**，IP 直连 `http://<ECS 公网 IP>:3001` 为备用；**存储节点仍运行在本地 Windows**，推荐通过 `wss://web.linetech.online/ws/storage` 主动外连（直连备选 `ws://<ECS 公网 IP>:3001/ws/storage`，明文且需安全组放行 3001）。参见 [README](../README.md#部署阿里云-ecs)。
+> ⚠️ **现状说明（2026-12-19）**：Railway 部署章节为历史存档。当前生产为阿里云 ECS Caddy 统一 HTTPS，LineWeb 入口 `https://120.24.223.65/`，Express 容器只绑定 ECS 本机 `127.0.0.1:18780 → 3001`，PostgreSQL 16 容器运行在 ECS。外部存储节点应通过 `wss://120.24.223.65/ws/storage` 主动外连，旧的 `8780` 网页端口只返回 `308` 跳转。存储节点配置需单独更新，当前健康状态以 `/api/health` 为准。参见 [ECS HTTPS 文档](ecs-https/README.md)。
 
 本文档指导你完成 LineWeb 网盘系统的完整配置，包括：
 - **Railway** — 部署更新后的服务器代码（⚠️ 历史存档，不再是生产部署）
@@ -103,7 +103,7 @@ pip install -r requirements.txt
 
 | 字段 | 说明 |
 |------|------|
-| `serverUrl` | 生产推荐 `wss://web.linetech.online/ws/storage`（经 Cloudflare Tunnel，已实测握手 101，链路加密）；直连备选 `ws://<ECS 公网 IP>:3001/ws/storage`（明文，需安全组放行 3001）；开发连本机：`ws://localhost:3001/ws/storage` |
+| `serverUrl` | 生产使用 `wss://120.24.223.65/ws/storage`（ECS Caddy HTTPS/WSS）；开发连本机：`ws://localhost:3001/ws/storage` |
 | `token` | 与 ECS 服务端 `server/.env` 中的 `STORAGE_NODE_TOKEN` 完全一致 |
 | `storagePath` | Windows 上存储文件的目录（文件实际保存在这里） |
 | `logFile` | 日志文件路径 |
@@ -246,7 +246,7 @@ WARNING 连接断开，准备重连...
 
 **排查：**
 1. 检查 `config.json` 中的 `serverUrl`：
-   - 生产推荐 `wss://web.linetech.online/ws/storage`（经 Cloudflare Tunnel，加密且不依赖安全组）
+   - 生产使用 `wss://120.24.223.65/ws/storage`（经 ECS Caddy，加密；外部存储节点需单独切换到该地址）
    - 直连备选 `ws://<ECS 公网 IP>:3001/ws/storage`（明文，需安全组放行 3001）；开发时连 `ws://localhost:3001/ws/storage`
 2. 确认 ECS 上的 LineWeb 服务端正在运行
 3. 检查防火墙是否阻止出站 WebSocket 连接
