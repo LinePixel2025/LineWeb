@@ -1,0 +1,51 @@
+.update-admin {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.update-admin :is(h1, h2, h3, .gh-page-header) { margin: 0; }
+.update-admin h2 { font-size: 1.25rem; }
+.update-admin h3 { font-size: 1.05rem; }
+.update-admin :is(small, code, .ua-summary) { color: var(--gh-text-secondary); font-size: .82rem; }
+.update-admin code { display: block; margin: 5px 0; user-select: all; }
+.ua-grid { display: grid; grid-template-columns: minmax(200px, 26%) minmax(0, 1fr); gap: 18px; align-items: start; }
+.update-admin .ua-list { padding: 10px; max-height: 75vh; overflow: auto; }
+.ua-list button {
+  width: 100%;
+  display: block;
+  border: 0;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border-radius: 12px;
+  padding: 13px;
+  margin-top: 6px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.ua-list button:hover, .ua-list button[aria-pressed=true] { background: var(--gh-accent-soft); }
+.ua-list button[aria-pressed=true] strong, .ua-detail summary, .ua-summary b { color: var(--gh-accent); }
+.update-admin :is(.ua-form, .ua-detail, .ua-empty) { padding: clamp(16px, 2.4vw, 28px); }
+.ua-form, .ua-form label { display: grid; gap: 12px; min-width: 0; }
+.ua-form label { gap: 6px; font-size: .9rem; }
+.ua-form textarea.gh-input { width: 100%; height: auto; resize: vertical; }
+.ua-form input[type=file] { height: auto; min-width: 0; }
+.ua-bar, .ua-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.ua-bar { justify-content: space-between; }
+.ua-summary { margin: 14px 0 0; }
+.ua-detail article { padding: 20px 0; border-top: 1px solid var(--gh-border-muted); margin-top: 16px; }
+.ua-detail article:last-child { padding-bottom: 0; }
+.ua-detail article + article { margin-top: 0; }
+.ua-detail article > small { display: block; margin-top: 6px; }
+.ua-detail em { background: var(--gh-accent-soft); color: var(--gh-accent); font-style: normal; font-size: .75rem; padding: 3px 8px; border-radius: 12px; }
+.ua-detail details { margin: 14px 0; font-size: .88rem; }
+.ua-detail summary { cursor: pointer; }
+.ua-detail details p { white-space: pre-wrap; line-height: 1.6; }
+.ua-empty { color: var(--gh-text-secondary); text-align: center; }
+@media (max-width: 800px) {
+  .ua-grid { grid-template-columns: minmax(0, 1fr); }
+  .update-admin .ua-list { max-height: 240px; }
+}

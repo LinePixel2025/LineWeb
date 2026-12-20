@@ -87,6 +87,7 @@ const AiAdminPage = lazy(() => import('./pages/admin/AiAdminPage'))
 const AiChatAdminPage = lazy(() => import('./pages/admin/AiChatAdminPage'))
 const ApiDocsPage = lazy(() => import('./pages/admin/ApiDocsPage'))
 const AppAdminPage = lazy(() => import('./pages/admin/AppAdminPage'))
+const UpdateAdminPage = lazy(() => import('./pages/admin/UpdateAdminPage'))
 const ProxyAdminPage = lazy(() => import('./pages/admin/ProxyAdminPage'))
 const FeatureAdminPage = lazy(() => import('./pages/admin/FeatureAdminPage'))
 const AnnouncementAdminPage = lazy(() => import('./pages/admin/AnnouncementAdminPage'))
@@ -438,6 +439,7 @@ export default function App() {
                     <Route path="/admin/ai" element={<AiAdminPage />} />
                     <Route path="/admin/ai-chat" element={<AiChatAdminPage />} />
                     <Route path="/admin/apps" element={<AppAdminPage />} />
+                    <Route path="/admin/updates" element={<UpdateAdminPage />} />
                     <Route path="/admin/proxy" element={<ProxyAdminPage />} />
                     {/* 个人空间：仅管理员可进（personal:manage），AdminCapabilityRoute 按路径能力守卫 */}
                     <Route path="/personal-space" element={<PersonalSpacePage />} />

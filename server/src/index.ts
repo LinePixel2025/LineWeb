@@ -35,6 +35,7 @@ import petsRoutes from './routes/pets.js'
 import raidPvpRoutes from './routes/raidPvp.js'
 import personalSpaceRoutes from './routes/personalSpace.js'
 import readerRoutes from './routes/reader.js'
+import { updateFeed, updateAdmin } from './routes/updates.js'
 import musicRoutes from './routes/music.js'
 import stockRoutes from './routes/stocks.js'
 import bankRoutes from './routes/bank.js'
@@ -200,6 +201,8 @@ app.post('/api/health/sync', ...healthSyncHandlers)
 // 全局认证中间件 — 除精确公开路径外，所有 API 请求必须携带账号登录令牌
 // 注意：req.path 在 /api 中间件中不含 /api 前缀（如 /auth/login 而非 /api/auth/login）
 // 只保留登录/注册、运维探针、OAuth 应用侧匿名入口与公开功能开关。
+// Public downloads and app-specific publishing use separate credentials.
+app.use('/api/updates', updateFeed)
 const publicApiPaths = new Set([
   '/auth/login',
   '/auth/register',
@@ -268,6 +271,7 @@ app.use('/api/pets/raid/pvp', requireFeature('pet'), raidPvpRoutes)
 app.use('/api/pets', requireFeature('pet'), petsRoutes)
 // 小说阅读器（上传 EPUB/TXT 在线阅读 + 进度同步），受 reader 功能开关控制
 app.use('/api/reader', requireFeature('reader'), readerRoutes)
+app.use('/api/updates', updateAdmin)
 // 网易云音乐（搜索 / 播放 / 扫码绑定个人账号），受 music 功能开关控制
 app.use('/api/music', requireFeature('music'), musicRoutes)
 // 个人空间（管理员私人服务：空间名 + RustDesk 远程桌面配置，每管理员数据互相隔离，需 personal:manage 能力）

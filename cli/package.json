@@ -1,8 +1,8 @@
 {
   "name": "lineweb-cli",
-  "version": "2.1.0",
+  "version": "3.0.0",
   "private": true,
-  "description": "LineWeb 本地管理命令行工具（启动/停止/重启/更新）",
+  "description": "LineWeb 开发者工具（OIDC、OAuth、应用更新托管）",
   "type": "module",
   "scripts": {
     "dev": "tsx src/index.ts",

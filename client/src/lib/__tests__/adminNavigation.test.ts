@@ -29,6 +29,7 @@ describe('管理区独立导航', () => {
       '/admin/company',
       '/admin/features',
       '/admin/apps',
+      '/admin/updates',
       '/admin/proxy',
       '/personal-space',
       '/admin/api',

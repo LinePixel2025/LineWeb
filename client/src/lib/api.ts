@@ -177,13 +177,13 @@ export const api = {
   post: <T>(path: string, body?: unknown, opts?: { noRedirect?: boolean }) =>
     request<T>(path, { method: 'POST', body, noRedirect: opts?.noRedirect }),
   /** multipart/form-data 上传（图片等）：不设置 Content-Type，超时放宽到 120s */
-  postForm: <T>(path: string, form: FormData, opts?: { signal?: AbortSignal; noRedirect?: boolean }) =>
+  postForm: <T>(path: string, form: FormData, opts?: { signal?: AbortSignal; noRedirect?: boolean; timeoutMs?: number }) =>
     request<T>(path, {
       method: 'POST',
       form,
       signal: opts?.signal,
       noRedirect: opts?.noRedirect,
-      timeoutMs: UPLOAD_TIMEOUT_MS,
+      timeoutMs: opts?.timeoutMs ?? UPLOAD_TIMEOUT_MS,
     }),
   /**
    * 原始二进制上传（与 neko 的 `/chat/uploads` 同构）：

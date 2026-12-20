@@ -57,6 +57,7 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
     items: [
       { path: '/admin/features', label: '功能开关', icon: 'toggles' },
       { path: '/admin/apps', label: '统一登录与授权', icon: 'shield' },
+      { path: '/admin/updates', label: '应用更新托管', icon: 'upload' },
       { path: '/admin/proxy', label: '网页反代', icon: 'globe' },
       { path: '/personal-space', label: '个人空间', icon: 'home' },
       { path: '/admin/api', label: 'API 接入', icon: 'api' },

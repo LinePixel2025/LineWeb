@@ -93,6 +93,7 @@ export const ADMIN_ROUTE_CAPABILITIES: { prefix: string; capability: Capability 
   { prefix: '/admin/ai', capability: 'ai:configure' },     // AI 助手设置
   { prefix: '/admin/ai-chat', capability: 'ai:configure' }, // AI 对话设置
   { prefix: '/admin/apps', capability: 'app:manage' },
+  { prefix: '/admin/updates', capability: 'app:manage' },
   { prefix: '/admin/proxy', capability: 'proxy:manage' },
   { prefix: '/admin/features', capability: 'feature:manage' },
   { prefix: '/admin/points', capability: 'points:manage' },
