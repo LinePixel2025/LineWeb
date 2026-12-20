@@ -368,6 +368,9 @@ model OAuthCode {
   oidcNonce           String?     @map("oidc_nonce")
   oidcVersion         Int?        @map("oidc_version")
   accessHash          String?     @map("access_hash")
+  healthSyncHash      String?     @map("health_sync_hash")
+  healthSyncExpiresAt DateTime?   @map("health_sync_expires_at")
+  oidcRefreshTokens   OidcRefreshToken[]
   id                  Int         @id @default(autoincrement())
   codeHash            String      @unique @map("code_hash") // 仅存 sha256，明文只回传给应用一次
   grantId             Int         @map("grant_id")
@@ -385,7 +388,19 @@ model OAuthCode {
 
   @@index([grantId])
   @@index([accessHash])
+  @@index([healthSyncHash])
   @@map("oauth_codes")
+}
+
+model OidcRefreshToken {
+  tokenHash String    @id @map("token_hash")
+  codeId    Int       @map("code_id")
+  code      OAuthCode @relation(fields: [codeId], references: [id], onDelete: Cascade)
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+
+  @@index([codeId, expiresAt])
+  @@map("oidc_refresh_tokens")
 }
 
 model OAuthRefreshToken {

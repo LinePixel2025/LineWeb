@@ -335,7 +335,7 @@ export async function issueAuthorizationCode(input: {
 }
 
 /** 校验机密客户端的 client_secret（公开客户端跳过） */
-async function assertClientSecret(
+export async function assertClientSecret(
   client: { clientType: string; clientSecret: string | null; clientId: string },
   providedSecret: string | undefined,
 ) {
@@ -354,7 +354,7 @@ export async function exchangeAuthorizationCode(input: {
   clientSecret?: string
   redirectUri?: string
   codeVerifier?: string
-  oidcAccess?: { hash: string; expiresAt: Date }
+  oidcAccess?: { hash: string; expiresAt: Date; healthSync?: { hash: string; expiresAt: Date } }
 }) {
   const record = await prisma.oAuthCode.findUnique({
     where: { codeHash: sha256Hex(input.code) },
@@ -385,6 +385,8 @@ export async function exchangeAuthorizationCode(input: {
   if (!pkceOk) throw new AppError('PKCE 校验失败', 400)
 
   // 原子核销：并发重放时只有一个请求能把 usedAt 从 null 改掉
+  const oidcScopes: string[] = input.oidcAccess ? JSON.parse(record.scopes) : []
+  const sync = oidcScopes.includes('health:sync') ? input.oidcAccess?.healthSync : undefined
   const consumed = await prisma.oAuthCode.updateMany({
     where: {
       id: record.id, usedAt: null, expiresAt: { gt: new Date() },
@@ -393,6 +395,8 @@ export async function exchangeAuthorizationCode(input: {
     data: {
       usedAt: new Date(),
       accessHash: input.oidcAccess?.hash,
+      healthSyncHash: sync?.hash,
+      healthSyncExpiresAt: sync?.expiresAt,
       expiresAt: input.oidcAccess?.expiresAt,
     },
   })
@@ -402,13 +406,14 @@ export async function exchangeAuthorizationCode(input: {
   if (!record.client.isActive) throw new AppError('应用已被停用', 403)
 
   return {
+    codeId: record.id,
     userId: record.userId,
     clientRecordId: record.clientId,
     clientId: record.client.clientId,
     grantId: record.grantId,
     scopes: parseStoredScopes(record.scopes),
     oidcNonce: record.oidcNonce,
-    oidcScopes: input.oidcAccess ? JSON.parse(record.scopes) as string[] : [],
+    oidcScopes,
     issuedAt: record.createdAt,
   }
 }

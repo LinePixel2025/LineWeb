@@ -3,11 +3,11 @@ import prisma from '../lib/prisma.js'
 import jwt from 'jsonwebtoken'
 import { config } from '../config/index.js'
 import { AppError } from '../middleware/errorHandler.js'
-import { assertRegisteredRedirectUri, issueAuthorizationCode, sha256Hex } from './oauthService.js'
+import { assertClientSecret, assertRegisteredRedirectUri, issueAuthorizationCode, sha256Hex } from './oauthService.js'
 import { oidcIssuer } from './oidcKeys.js'
 
-export const scopes = ['openid', 'profile', 'email', 'roles']
-const fieldsByScope: Record<string, string> = { picture: 'profile', email: 'email', role: 'roles' }
+export const scopes = ['openid', 'profile', 'email', 'roles', 'health:sync', 'offline_access']
+const fieldsByScope: Record<string, string> = { picture: 'profile', email: 'email', role: 'roles', healthSync: 'health:sync' }
 
 const requestSchema = z.object({
   client_id: z.string().min(1).max(100),
@@ -37,6 +37,7 @@ async function parseRequest(query: string) {
   const requested = [...new Set(p.scope.trim().split(/\s+/))]
   const configured: string[] = JSON.parse(client.oidcFields)
   const fields = ['sub', 'preferred_username', ...configured.filter(f => requested.includes(fieldsByScope[f]))]
+  if (requested.includes('offline_access')) fields.push('offline_access')
   function redirect(key: 'error' | 'code', value: string) {
     const url = new URL(p.redirect_uri)
     url.searchParams.set(key, value)
@@ -44,6 +45,7 @@ async function parseRequest(query: string) {
     return { redirect: url.href }
   }
   const invalidScope = !requested.includes('openid') || requested.some(scope => !scopes.includes(scope))
+    || (requested.includes('health:sync') && !configured.includes('healthSync'))
   return { client, fields, requested, p, redirect, invalidScope }
 }
 
@@ -77,6 +79,8 @@ export async function authorizeOidc(userId: number, body: unknown) {
     const grant = await tx.oAuthGrant.findUnique({ where })
     const remembered: string[] = grant && !grant.revokedAt ? JSON.parse(grant.scopes) : []
     const needConsent = !!grant?.revokedAt || p.prompt === 'consent'
+      || requested.includes('offline_access')
+      || (fields.includes('healthSync') && !remembered.includes('healthSync'))
       || client.oidcMode === 'always'
       || (client.oidcMode === 'once' && fields.some(f => !remembered.includes(f)))
     if (needConsent && p.prompt === 'none') return redirect('error', 'consent_required')
@@ -93,7 +97,12 @@ export async function authorizeOidc(userId: number, body: unknown) {
     const saved = await tx.oAuthGrant.upsert({
       where, create: { userId, clientId: client.id, ...data }, update: data,
     })
-    await tx.oAuthCode.deleteMany({ where: { grantId: saved.id, expiresAt: { lt: new Date() } } })
+    const now = new Date()
+    await tx.oAuthCode.deleteMany({ where: {
+      grantId: saved.id, expiresAt: { lt: now },
+      oidcRefreshTokens: { none: { usedAt: null, expiresAt: { gt: now } } },
+      OR: [{ healthSyncExpiresAt: null }, { healthSyncExpiresAt: { lte: now } }],
+    } })
     const code = await issueAuthorizationCode({
       grantId: saved.id, clientRecordId: client.id, userId, redirectUri: p.redirect_uri,
       scopes: requested, oidcNonce: p.nonce, oidcVersion: client.oidcVersion,
@@ -103,13 +112,80 @@ export async function authorizeOidc(userId: number, body: unknown) {
   }, { isolationLevel: 'Serializable' })
 }
 
-async function identity(accessHash: string) {
+type RefreshClient = { client_id: string; client_secret?: string }
+
+async function refreshSession(client: RefreshClient, token: string) {
+  const row = await prisma.oidcRefreshToken.findUnique({
+    where: { tokenHash: sha256Hex(token) },
+    include: { code: { include: { client: true } } },
+  })
+  if (!row || row.code.client.clientId !== client.client_id) return null
+  if (!await assertClientSecret(row.code.client, client.client_secret)) {
+    throw new AppError('客户端密钥无效', 401)
+  }
+  return row
+}
+
+export async function revokeOidcSession(client: RefreshClient, token: string) {
+  const row = await refreshSession(client, token)
+  if (row && !row.usedAt) await prisma.oAuthCode.deleteMany({ where: { id: row.codeId } })
+}
+
+export async function refreshOidcSession(
+  input: RefreshClient & { refresh_token: string; scope?: string },
+  next: { tokenHash: string; expiresAt: Date },
+  access: { hash: string; expiresAt: Date; healthSync: { hash: string; expiresAt: Date } },
+) {
+  const row = await refreshSession(input, input.refresh_token)
+  if (!row || row.expiresAt <= new Date()) throw new AppError('刷新令牌无效', 400)
+  const { code } = row
+  const original: string[] = JSON.parse(code.scopes)
+  if (!original.includes('offline_access') || !code.client.oidcMode) throw new AppError('授权无效', 400)
+  if (input.scope !== undefined) {
+    const requested = new Set(input.scope.trim().split(/\s+/))
+    if (requested.size !== original.length || original.some(s => !requested.has(s))) {
+      throw new AppError('invalid_scope', 400)
+    }
+  }
+  const ok = await prisma.$transaction(async tx => {
+    const now = new Date()
+    const claimed = await tx.oidcRefreshToken.updateMany({
+      where: { tokenHash: row.tokenHash, usedAt: null, expiresAt: { gt: now } },
+      data: { usedAt: now },
+    })
+    // Commit replay invalidation before returning the protocol error.
+    if (!claimed.count) {
+      await tx.oAuthCode.deleteMany({ where: { id: code.id } })
+      return false
+    }
+    const sync = original.includes('health:sync') ? access.healthSync : undefined
+    const updated = await tx.oAuthCode.updateMany({
+      where: {
+        id: code.id, usedAt: { not: null },
+        client: { isActive: true, oidcVersion: code.oidcVersion!, clientSecret: code.client.clientSecret },
+        grant: { revokedAt: null, user: { status: 'active', tokenValidAfter: { lte: code.createdAt } } },
+      },
+      data: { accessHash: access.hash, expiresAt: access.expiresAt,
+        healthSyncHash: sync?.hash, healthSyncExpiresAt: sync?.expiresAt },
+    })
+    if (!updated.count) throw new AppError('登录已失效', 400)
+    await tx.oidcRefreshToken.create({ data: { codeId: code.id, ...next } })
+    await tx.oidcRefreshToken.deleteMany({ where: { codeId: code.id, expiresAt: { lte: now } } })
+    return true
+  })
+  if (!ok) throw new AppError('刷新令牌已使用', 400)
+  return { userId: code.userId, clientId: input.client_id, oidcScopes: original, oidcNonce: null }
+}
+
+async function identity(credential: { accessHash: string } | { healthSyncHash: string }) {
+  const valid = { gt: new Date() }
   const record = await prisma.oAuthCode.findFirst({
-    where: { accessHash, expiresAt: { gt: new Date() }, usedAt: { not: null } },
+    where: { ...credential, usedAt: { not: null },
+      ...('accessHash' in credential ? { expiresAt: valid } : { healthSyncExpiresAt: valid }) },
     include: {
       client: true,
       grant: { include: { user: { select: {
-        id: true, username: true, email: true, role: true, avatarPath: true, status: true, tokenValidAfter: true,
+        id: true, username: true, email: true, role: true, avatarPath: true, status: true, tokenValidAfter: true, apiRateLimit: true,
       } } } },
     },
   })
@@ -124,6 +200,12 @@ async function identity(accessHash: string) {
   return { user, canRead, expiresAt: record.expiresAt }
 }
 
+export async function healthSyncAccount(token: string) {
+  const result = await identity({ healthSyncHash: sha256Hex(token) })
+  if (!result?.canRead('healthSync')) return null
+  return { userId: result.user.id, apiRateLimit: result.user.apiRateLimit }
+}
+
 // Short-lived image capability. It cannot serve as an account or UserInfo token.
 export async function oidcPicturePath(ticket: string) {
   let payload
@@ -133,13 +215,13 @@ export async function oidcPicturePath(ticket: string) {
     return null
   }
   if (typeof payload === 'string' || typeof payload.accessHash !== 'string') return null
-  const result = await identity(payload.accessHash)
+  const result = await identity({ accessHash: payload.accessHash })
   return result?.canRead('picture') ? result.user.avatarPath : null
 }
 
 export async function oidcUserInfo(token: string) {
   const accessHash = sha256Hex(token)
-  const result = await identity(accessHash)
+  const result = await identity({ accessHash })
   if (!result) return null
   const { user, canRead, expiresAt } = result
   let picture: string | undefined

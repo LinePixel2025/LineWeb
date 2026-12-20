@@ -283,7 +283,7 @@ export const oauthRevokeSchema = z.object({
 /** 管理员注册应用 */
 const oidcSettings = {
   oidcMode: z.enum(['silent', 'once', 'always']).optional(),
-  oidcFields: z.array(z.enum(['picture', 'email', 'role'])).max(3).optional(),
+  oidcFields: z.array(z.enum(['picture', 'email', 'role', 'healthSync'])).max(4).optional(),
 }
 
 export const oauthClientCreateSchema = z.object({

@@ -1,5 +1,7 @@
 # LineWeb 健康系统 API 文档
 
+> **新应用请先读 [数字健康 App 接入指南](digital-health-app.md)**。统一登录时申请 `openid health:sync`，使用返回的 `health_sync_token` 调用 `POST /api/health/sync`。需要读取历史或设置目标时使用 OAuth 业务权限。下文的账号登录示例仅适用于受信任的自用客户端。
+
 数字健康模块——将本地电脑屏幕使用时间同步到 LineWeb，读取/设置每日使用目标，供首页「数字健康」卡片与热力图展示。适合第三方桌面客户端（如 Time Master）、脚本直接接入：**设备使用账号登录令牌**（`POST /api/auth/login` 换取，可用 `rememberDays` 申请长期令牌），不再有独立的屏幕时间 Token。
 
 > **凭证变更（2026-09）**：屏幕时间 Token（`X-Screen-Time-Token`、`st_` 前缀）及其管理端点 `/api/health/tokens` 已移除，表 `screen_time_tokens` 已删除，旧 Token 全部失效；`/api/health/screen-time/data`、`/api/health/daily-goal/data` 两个「第三方专用」端点同步取消。第三方设备改为**账号登录**，所有请求携带 `Authorization: Bearer <登录令牌>`。

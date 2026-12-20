@@ -1,5 +1,7 @@
 # LineWeb 统一登录接入指南
 
+> 数字健康应用可在登录时额外申请 `health:sync`。管理员先勾选「数字健康同步」（脚本参数 `--field healthSync`），首次使用即使在完全无感模式下也需用户确认。该权限不会增加 UserInfo 字段，换码时会额外返回仅供上报的 30 天凭证。详见 [快速同步指南](digital-health-app.md)。
+
 适用于希望用 LineWeb 账号登录的服务。LineWeb 使用 OpenID Connect（OIDC）授权码流程，服务通过标准客户端验证身份，再自行决定是否创建账号、分配权限和建立本地会话。需要文章、网盘等业务接口时，另行注册 [OAuth 应用](./app-auth-api.md)。
 
 ## 1. 注册登录服务
@@ -67,7 +69,27 @@ node oidc-register.mjs register --name "Example Service" --redirect-uri https://
 | `GET /oidc/jwks` | RS256 验签公钥，支持多个 `kid` |
 | `GET /oidc/userinfo` 或 `POST /oidc/userinfo` | `Authorization: Bearer <access_token>`，返回获准的资料 |
 
-授权码有效期 5 分钟，只能使用一次。ID Token 有效期 5 分钟，UserInfo 访问令牌有效期 10 分钟。首版只提供授权码流程和 query 回调，不提供 OIDC 刷新令牌、开放式 OIDC 动态客户端注册或联动退出。使用默认 `prompt` 即可复用 LineWeb 登录。显式传 `consent` 会要求确认，传 `none` 时需要登录或交互会返回错误。其他提示模式、`max_age` 和请求对象暂不支持。
+授权码有效期 5 分钟，只能使用一次。ID Token 有效期 5 分钟，UserInfo 访问令牌有效期 10 分钟。普通登录无需刷新令牌。需要后台续期时按下节申请离线访问。平台使用 query 回调，不提供开放式动态注册或联动退出。
+
+### 离线访问和刷新令牌
+
+已有 OIDC 应用无需重新注册。发起一次新的授权码登录，在原有 scope 中追加 `offline_access`，并传 `prompt=consent`。例如数字健康应用申请 `openid health:sync offline_access`。每次申请离线访问都需用户明确确认，包括完全无感模式。已登录时使用 `prompt=none` 申请会收到 `consent_required`。已有令牌不能直接换取刷新令牌。
+
+换码成功后请安全保存 `refresh_token`，有效期见 `refresh_expires_in`（2592000 秒）。在需要访问 UserInfo 或同步凭证即将到期时，用最新的刷新令牌向发现文档中的 token_endpoint 发起 POST。以下示例适用于公开客户端。机密客户端还须使用与换码相同的客户端认证。
+
+```http
+POST /oidc/token HTTP/1.1
+Host: 120.24.223.65
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=refresh_token&client_id=YOUR_CLIENT_ID&refresh_token=CURRENT_REFRESH_TOKEN
+```
+
+刷新时省略 scope，权限沿用原授权。成功后验证新 ID Token 的签名、签发方、受众、有效期和 sub。刷新响应不含初次登录的 nonce。把 `access_token`、`id_token`、`refresh_token` 和可选的 `health_sync_token` 一起原子替换。每次刷新后，访问令牌重新计时 10 分钟，刷新令牌和同步凭证重新计时 30 天。旧访问令牌和旧同步凭证立即失效。
+
+- 同一登录会话只允许一个刷新请求在途。重复提交已使用的刷新令牌会使该次登录的后续凭证全部失效，其他登录会话不受影响。若响应丢失且无法确定是否成功，请重新授权。
+- `invalid_grant` 时停止重试并重新登录。`invalid_client` 时检查客户端认证。`invalid_scope` 时检查是否改变了原授权范围。
+- 应用退出时可向 `POST /oidc/revoke` 提交表单 `client_id=YOUR_CLIENT_ID&token=CURRENT_REFRESH_TOKEN`，机密客户端附带认证。成功返回 200，清除本机凭证。用户也可在个人资料中撤销该应用的全部会话。OIDC 凭证与 `/api/oauth/token` 的业务令牌不能混用。
 
 ## 4. Node.js 接入示例
 

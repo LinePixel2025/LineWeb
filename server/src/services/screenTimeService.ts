@@ -3,8 +3,7 @@ import prisma from '../lib/prisma.js'
 /**
  * 屏幕时间数据服务
  *
- * 认证已统一为账号登录令牌（见 middleware/auth.ts）：
- * 不再有独立的屏幕时间 Token，第三方设备通过账号登录后使用同一 JWT 推送。
+ * Authentication is handled by the calling route.
  */
 
 export async function pushScreenTime(userId: number, totalSeconds: number, date: string, reportedAt: Date = new Date()) {

@@ -472,12 +472,12 @@ export default function AppAdminPage() {
                   </select>
                 </label>
                 {form.oidcMode === 'silent' && <Alert variant="warning">
-                  仅用于受信任的服务。用户无需确认即可共享下列信息，包括以后新增的字段。
+                  仅用于受信任的服务。身份信息可自动共享，首次同步数字健康仍需用户确认。
                 </Alert>}
                 <div className="gh-form-field">
-                  <span>共享身份信息</span>
-                  <p className="gh-text-secondary">默认共享用户 ID 和用户名。以下字段还需服务主动申请。</p>
-                  <div style={{ display: 'flex', gap: 18 }}>
+                  <span>共享身份信息与同步权限</span>
+                  <p className="gh-text-secondary">默认共享用户 ID 和用户名。数字健康应用须申请 health:sync，经用户确认后可在 30 天内上报每日屏幕时长。</p>
+                  <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap' }}>
                     {(Object.keys(optionalFields) as OptionalField[]).map(field => (
                       <label key={field}>
                         <input type="checkbox" checked={form.oidcFields.includes(field)}

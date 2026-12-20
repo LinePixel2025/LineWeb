@@ -85,7 +85,13 @@ export default function SsoPage() {
             {consent.description && <p>{consent.description}</p>}
           </div>
           {consent.revoked && <Alert variant="warning">你曾撤销此服务的授权，只有同意后才会恢复登录。</Alert>}
-          <p>以 <strong>{user?.username}</strong> 登录并共享以下信息</p>
+          <p>以 <strong>{user?.username}</strong> 登录并授权以下内容</p>
+          {consent.fields.includes('offline_access') && <Alert variant="warning">
+            允许应用在你离开后继续使用本次授权。每次续期后有效期为 30 天，可在个人资料中撤销。
+          </Alert>}
+          {consent.fields.includes('healthSync') && <Alert variant="warning">
+            允许此应用在后台上报每日屏幕时长，每次登录申请的同步凭证有效期为 30 天。同一天的上报会覆盖其他设备的记录。可在个人资料中撤销。
+          </Alert>}
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {consent.fields.map(field => <Badge key={field}>{identityLabel(field)}</Badge>)}
           </div>

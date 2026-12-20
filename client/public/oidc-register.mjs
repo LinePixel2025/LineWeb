@@ -11,7 +11,7 @@ LINEWEB_ADMIN_TOKEN must contain a LineWeb administrator account token.
   --description TEXT      Description for the consent page
   --client-type TYPE      confidential (default) or public
   --mode MODE             once (default), silent, or always
-  --field FIELD           picture, email, or role. Repeat for multiple fields.
+  --field FIELD           picture, email, role or healthSync. Repeat for multiple fields.
   --output PATH           New JSON credentials file (required for confidential clients)
   --help                  Show this help
 
@@ -56,7 +56,7 @@ async function main() {
   if (!name || !redirectUris.length) throw new Error('--name and --redirect-uri are required.')
   if (!['confidential', 'public'].includes(clientType)) throw new Error('Invalid --client-type.')
   if (!['once', 'silent', 'always'].includes(oidcMode)) throw new Error('Invalid --mode.')
-  if (oidcFields.some(field => !['picture', 'email', 'role'].includes(field))) throw new Error('Invalid --field.')
+  if (oidcFields.some(field => !['picture', 'email', 'role', 'healthSync'].includes(field))) throw new Error('Invalid --field.')
   if (clientType === 'confidential' && !values.output) throw new Error('--output is required for confidential clients.')
   const token = process.env.LINEWEB_ADMIN_TOKEN?.trim()
   if (!token) throw new Error('Set LINEWEB_ADMIN_TOKEN before registering a service.')
