@@ -1,0 +1,3209 @@
+{
+  "generated": "2026-12-19T19:08:32.815Z",
+  "viewports": [
+    {
+      "tag": "wide",
+      "viewport": {
+        "tag": "wide",
+        "width": 1440,
+        "height": 900
+      },
+      "loadMs": 1250,
+      "base": {
+        "programs": 10,
+        "calls": 133,
+        "tris": 47730,
+        "ready": true
+      },
+      "states": [
+        {
+          "kind": "view",
+          "name": "overview",
+          "audit": {
+            "view": "overview",
+            "comp": "all",
+            "viewport": {
+              "w": 1440,
+              "h": 900
+            },
+            "dock": {
+              "top": 795.578125,
+              "left": 0,
+              "right": 1440,
+              "bottom": 900,
+              "height": 104.421875
+            },
+            "model": {
+              "minX": 318.72371428770305,
+              "maxX": 1123.1706455184883,
+              "minY": 107.95300105417374,
+              "maxY": 773.3958818223033
+            },
+            "focus": {
+              "minX": 318.72371428770305,
+              "maxX": 1123.1706455184883,
+              "minY": 107.95300105417374,
+              "maxY": 773.3958818223033
+            },
+            "overlapAreaAll": 0,
+            "overlapAreaFocus": 0,
+            "subject": {
+              "minX": 318.72371428770305,
+              "maxX": 1123.1706455184883,
+              "minY": 107.95300105417374,
+              "maxY": 773.3958818223033
+            },
+            "overlapSubject": 0,
+            "anchors": {
+              "穹顶": {
+                "x": 698,
+                "y": 306,
+                "visible": true,
+                "onScreen": true
+              },
+              "承保大厅": {
+                "x": 699,
+                "y": 511,
+                "visible": true,
+                "onScreen": true
+              },
+              "拉蒂纳钟": {
+                "x": 699,
+                "y": 504,
+                "visible": true,
+                "onScreen": true
+              },
+              "东服务塔": {
+                "x": 953,
+                "y": 450,
+                "visible": true,
+                "onScreen": true
+              },
+              "西服务塔": {
+                "x": 630,
+                "y": 318,
+                "visible": true,
+                "onScreen": true
+              },
+              "南立面": {
+                "x": 588,
+                "y": 502,
+                "visible": true,
+                "onScreen": true
+              }
+            },
+            "focusBelowDock": false,
+            "programs": 17,
+            "camera": {
+              "pos": [
+                163.4,
+                110.6,
+                131.4
+              ],
+              "fov": 38,
+              "radius": 226.7
+            },
+            "calls": 133,
+            "triangles": 47730,
+            "devicePixelRatio": 1
+          },
+          "flicker": {
+            "samples": 4,
+            "mean": 16.99318465277776,
+            "min": 16.769544999999972,
+            "max": 17.213260833333322,
+            "blackFrames": 0,
+            "uniformFrames": 0,
+            "maxJump": 0.44371583333334996
+          },
+          "labels": {
+            "visible": [
+              {
+                "t": "中庭 · 承保大厅",
+                "x": 611,
+                "y": 464,
+                "bottom": 487
+              },
+              {
+                "t": "筒形玻璃穹顶",
+                "x": 650,
+                "y": 280,
+                "bottom": 303
+              },
+              {
+                "t": "外置电梯井",
+                "x": 913,
+                "y": 376,
+                "bottom": 399
+              },
+              {
+                "t": "玻璃电梯轿厢",
+                "x": 824,
+                "y": 447,
+                "bottom": 470
+              },
+              {
+                "t": "外置楼梯间",
+                "x": 469,
+                "y": 299,
+                "bottom": 322
+              },
+              {
+                "t": "服务塔",
+                "x": 595,
+                "y": 192,
+                "bottom": 216
+              },
+              {
+                "t": "塔顶清洗吊车",
+                "x": 921,
+                "y": 192,
+                "bottom": 215
+              },
+              {
+                "t": "管道束",
+                "x": 463,
+                "y": 346,
+                "bottom": 369
+              },
+              {
+                "t": "1928 年入口立面",
+                "x": 681,
+                "y": 353,
+                "bottom": 376
+              }
+            ],
+            "dockTop": 796,
+            "overlapDock": []
+          }
+        },
+        {
+          "kind": "view",
+          "name": "facade",
+          "audit": {
+            "view": "facade",
+            "comp": "all",
+            "viewport": {
+              "w": 1440,
+              "h": 900
+            },
+            "dock": {
+              "top": 795.578125,
+              "left": 0,
+              "right": 1440,
+              "bottom": 900,
+              "height": 104.421875
+            },
+            "model": {
+              "minX": -114.440970085206,
+              "maxX": 1237.4885686796822,
+              "minY": -213.33418674152435,
+              "maxY": 797.1242529132103
+            },
+            "focus": {
+              "minX": -114.440970085206,
+              "maxX": 1237.4885686796822,
+              "minY": -213.33418674152435,
+              "maxY": 797.1242529132103
+            },
+            "overlapAreaAll": 1913.315618314299,
+            "overlapAreaFocus": 1913.315618314299,
+            "subject": {
+              "minX": 250.86164045136854,
+              "maxX": 1189.185045397725,
+              "minY": 116.73630120561577,
+              "maxY": 763.9069369717782
+            },
+            "overlapSubject": 0,
+            "anchors": {
+              "穹顶": {
+                "x": 637,
+                "y": 144,
+                "visible": true,
+                "onScreen": true
+              },
+              "承保大厅": {
+                "x": 641,
+                "y": 503,
+                "visible": true,
+                "onScreen": true
+              },
+              "拉蒂纳钟": {
+                "x": 641,
+                "y": 492,
+                "visible": true,
+                "onScreen": true
+              },
+              "东服务塔": {
+                "x": 1153,
+                "y": 261,
+                "visible": true,
+                "onScreen": true
+              },
+              "西服务塔": {
+                "x": 372,
+                "y": 266,
+                "visible": true,
+                "onScreen": true
+              },
+              "南立面": {
+                "x": 652,
+                "y": 421,
+                "visible": true,
+                "onScreen": true
+              }
+            },
+            "focusBelowDock": true,
+            "programs": 17,
+            "camera": {
+              "pos": [
+                53.8,
+                48.2,
+                140.4
+              ],
+              "fov": 34.9,
+              "radius": 124.3
+            },
+            "calls": 133,
+            "triangles": 47730,
+            "devicePixelRatio": 1
+          },
+          "flicker": {
+            "samples": 7,
+            "mean": 18.89131303571424,
+            "min": 16.769544999999972,
+            "max": 29.271927499999816,
+            "blackFrames": 0,
+            "uniformFrames": 0,
+            "maxJump": 11.292632361110954
+          },
+          "labels": {
+            "visible": [
+              {
+                "t": "中庭 · 承保大厅",
+                "x": 558,
+                "y": 446,
+                "bottom": 469
+              },
+              {
+                "t": "筒形玻璃穹顶",
+                "x": 589,
+                "y": 126,
+                "bottom": 149
+              },
+              {
+                "t": "外置电梯井",
+                "x": 1114,
+                "y": 163,
+                "bottom": 186
+              },
+              {
+                "t": "玻璃电梯轿厢",
+                "x": 1038,
+                "y": 279,
+                "bottom": 302
+              },
+              {
+                "t": "外置楼梯间",
+                "x": 183,
+                "y": 242,
+                "bottom": 265
+              },
+              {
+                "t": "服务塔",
+                "x": 332,
+                "y": 79,
+                "bottom": 102
+              },
+              {
+                "t": "塔顶清洗吊车",
+                "x": 1103,
+                "y": 11,
+                "bottom": 34
+              },
+              {
+                "t": "管道束",
+                "x": 199,
+                "y": 312,
+                "bottom": 335
+              },
+              {
+                "t": "1928 年入口立面",
+                "x": 513,
+                "y": 317,
+                "bottom": 340
+              }
+            ],
+            "dockTop": 796,
+            "overlapDock": []
+          }
+        },
+        {
+          "kind": "view",
+          "name": "atrium",
+          "audit": {
+            "view": "atrium",
+            "comp": "all",
+            "viewport": {
+              "w": 1440,
+              "h": 900
+            },
+            "dock": {
+              "top": 795.578125,
+              "left": 0,
+              "right": 1440,
+              "bottom": 900,
+              "height": 104.421875
+            },
+            "model": {
+              "minX": -5238.872376067979,
+              "maxX": 6504.975742862823,
+              "minY": -330.0197558363971,
+              "maxY": 8321.27852247585
+            },
+            "focus": {
+              "minX": -5238.872376067979,
+              "maxX": 6504.975742862823,
+              "minY": -330.0197558363971,
+              "maxY": 8321.27852247585
+            },
+            "overlapAreaAll": 150367.5,
+            "overlapAreaFocus": 150367.5,
+            "subject": {
+              "minX": -601.8656825459469,
+              "maxX": 3138.941603851712,
+              "minY": -1379.2857235834583,
+              "maxY": 1550.7046140333907
+            },
+            "overlapSubject": -1,
+            "anchors": {
+              "穹顶": {
+                "x": 735,
+                "y": -107,
+                "visible": true,
+                "onScreen": false
+              },
+              "承保大厅": {
+                "x": 765,
+                "y": 1208,
+                "visible": true,
+                "onScreen": false
+              },
+              "拉蒂纳钟": {
+                "x": 762,
+                "y": 1084,
+                "visible": true,
+                "onScreen": false
+              },
+              "东服务塔": {
+                "x": 1205,
+                "y": 528,
+                "visible": true,
+                "onScreen": true
+              },
+              "西服务塔": {
+                "x": -2441,
+                "y": -751,
+                "visible": true,
+                "onScreen": false
+              },
+              "南立面": {
+                "x": 4245,
+                "y": -981,
+                "visible": true,
+                "onScreen": false
+              }
+            },
+            "focusBelowDock": true,
+            "programs": 17,
+            "camera": {
+              "pos": [
+                -18,
+                4.6,
+                11.5
+              ],
+              "fov": 59.8,
+              "radius": 27.2
+            },
+            "calls": 71,
+            "triangles": 43926,
+            "devicePixelRatio": 1
+          },
+          "flicker": {
+            "samples": 16,
+            "mean": 25.03570674479168,
+            "min": 16.769544999999972,
+            "max": 41.91939013888884,
+            "blackFrames": 0,
+            "uniformFrames": 0,
+            "maxJump": 19.50556541666623
+          },
+          "labels": {
+            "visible": [
+              {
+                "t": "中庭 · 承保大厅",
+                "x": 1204,
+                "y": 736,
+                "bottom": 759
+              },
+              {
+                "t": "外置电梯井",
+                "x": 1135,
+                "y": 422,
+                "bottom": 445
+              },
+              {
+                "t": "玻璃电梯轿厢",
+                "x": 1348,
+                "y": 462,
+                "bottom": 486
+              },
+              {
+                "t": "塔顶清洗吊车",
+                "x": 1037,
+                "y": 179,
+                "bottom": 202
+              },
+              {
+                "t": "空调风管",
+                "x": 1203,
+                "y": 571,
+                "bottom": 594
+              }
+            ],
+            "dockTop": 796,
+            "overlapDock": []
+          }
+        },
+        {
+          "kind": "view",
+          "name": "towers",
+          "audit": {
+            "view": "towers",
+            "comp": "all",
+            "viewport": {
+              "w": 1440,
+              "h": 900
+            },
+            "dock": {
+              "top": 795.578125,
+              "left": 0,
+              "right": 1440,
+              "bottom": 900,
+              "height": 104.421875
+            },
+            "model": {
+              "minX": 181.34643168054447,
+              "maxX": 1003.1794513472497,
+              "minY": 122.66787636657996,
+              "maxY": 705.8091960152083
+            },
+            "focus": {
+              "minX": 181.34643168054447,
+              "maxX": 1003.1794513472497,
+              "minY": 122.66787636657996,
+              "maxY": 705.8091960152083
+            },
+            "overlapAreaAll": 0,
+            "overlapAreaFocus": 0,
+            "subject": {
+              "minX": 417.2856813068656,
+              "maxX": 1022.5663601155721,
+              "minY": 125.35650578788936,
+              "maxY": 751.2114556077718
+            },
+            "overlapSubject": 0,
+            "anchors": {
+              "穹顶": {
+                "x": 593,
+                "y": 292,
+                "visible": true,
+                "onScreen": true
+              },
+              "承保大厅": {
+                "x": 598,
+                "y": 510,
+                "visible": true,
+                "onScreen": true
+              },
+              "拉蒂纳钟": {
+                "x": 597,
+                "y": 503,
+                "visible": true,
+                "onScreen": true
+              },
+              "东服务塔": {
+                "x": 875,
+                "y": 394,
+                "visible": true,
+                "onScreen": true
+              },
+              "西服务塔": {
+                "x": 488,
+                "y": 337,
+                "visible": true,
+                "onScreen": true
+              },
+              "南立面": {
+                "x": 518,
+                "y": 475,
+                "visible": true,
+                "onScreen": true
+              }
+            },
+            "focusBelowDock": false,
+            "programs": 17,
+            "camera": {
+              "pos": [
+                164.5,
+                89.6,
+                180.7
+              ],
+              "fov": 33.9,
+              "radius": 222.7
+            },
+            "calls": 133,
+            "triangles": 47730,
+            "devicePixelRatio": 1
+          },
+          "flicker": {
+            "samples": 20,
+            "mean": 24.841127590277818,
+            "min": 16.769544999999972,
+            "max": 41.91939013888884,
+            "blackFrames": 0,
+            "uniformFrames": 0,
+            "maxJump": 19.50556541666623
+          },
+          "labels": {
+            "visible": [
+              {
+                "t": "中庭 · 承保大厅",
+                "x": 513,
+                "y": 460,
+                "bottom": 483
+              },
+              {
+                "t": "筒形玻璃穹顶",
+                "x": 544,
+                "y": 266,
+                "bottom": 289
+              },
+              {
+                "t": "外置电梯井",
+                "x": 833,
+                "y": 320,
+                "bottom": 343
+              },
+              {
+                "t": "玻璃电梯轿厢",
+                "x": 756,
+                "y": 393,
+                "bottom": 416
+              },
+              {
+                "t": "外置楼梯间",
+                "x": 333,
+                "y": 315,
+                "bottom": 338
+              },
+              {
+                "t": "服务塔",
+                "x": 452,
+                "y": 206,
+                "bottom": 229
+              },
+              {
+                "t": "塔顶清洗吊车",
+                "x": 833,
+                "y": 138,
+                "bottom": 161
+              },
+              {
+                "t": "管道束",
+                "x": 334,
+                "y": 361,
+                "bottom": 384
+              },
+              {
+                "t": "1928 年入口立面",
+                "x": 553,
+                "y": 365,
+                "bottom": 388
+              }
+            ],
+            "dockTop": 796,
+            "overlapDock": []
+          }
+        },
+        {
+          "kind": "view",
+          "name": "plan",
+          "audit": {
+            "view": "plan",
+            "comp": "all",
+            "viewport": {
+              "w": 1440,
+              "h": 900
+            },
+            "dock": {
+              "top": 795.578125,
+              "left": 0,
+              "right": 1440,
+              "bottom": 900,
+              "height": 104.421875
+            },
+            "model": {
+              "minX": 310.82181675834426,
+              "maxX": 1129.495518295523,
+              "minY": 98.69072538558756,
+              "maxY": 786.9094851475502
+            },
+            "focus": {
+              "minX": 310.82181675834426,
+              "maxX": 1129.495518295523,
+              "minY": 98.69072538558756,
+              "maxY": 786.9094851475502
+            },
+            "overlapAreaAll": 0,
+            "overlapAreaFocus": 0,
+            "subject": {
+              "minX": 310.82181675834426,
+              "maxX": 1129.495518295523,
+              "minY": 98.69072538558756,
+              "maxY": 786.9094851475502
+            },
+            "overlapSubject": 0,
+            "anchors": {
+              "穹顶": {
+                "x": 708,
+                "y": 415,
+                "visible": true,
+                "onScreen": true
+              },
+              "承保大厅": {
+                "x": 710,
+                "y": 433,
+                "visible": true,
+                "onScreen": true
+              },
+              "拉蒂纳钟": {
+                "x": 710,
+                "y": 432,
+                "visible": true,
+                "onScreen": true
+              },
+              "东服务塔": {
+                "x": 1010,
+                "y": 435,
+                "visible": true,
+                "onScreen": true
+              },
+              "西服务塔": {
+                "x": 488,
+                "y": 291,
+                "visible": true,
+                "onScreen": true
+              },
+              "南立面": {
+                "x": 758,
+                "y": 626,
+                "visible": true,
+                "onScreen": true
+              }
+            },
+            "focusBelowDock": false,
+            "programs": 17,
+            "camera": {
+              "pos": [
+                -2.5,
+                242.9,
+                17.1
+              ],
+              "fov": 40.7,
+              "radius": 237
+            },
+            "calls": 133,
+            "triangles": 47730,
+            "devicePixelRatio": 1
+          },
+          "flicker": {
+            "samples": 24,
+            "mean": 23.366579542824127,
+            "min": 14.248743472222506,
+            "max": 41.91939013888884,
+            "blackFrames": 0,
+            "uniformFrames": 0,
+            "maxJump": 19.50556541666623
+          },
+          "labels": {
+            "visible": [
+              {
+                "t": "中庭 · 承保大厅",
+                "x": 649,
+                "y": 434,
+                "bottom": 457
+              },
+              {
+                "t": "筒形玻璃穹顶",
+                "x": 659,
+                "y": 379,
+                "bottom": 402
+              },
+              {
+                "t": "外置电梯井",
+                "x": 975,
+                "y": 395,
+                "bottom": 418
+              },
+              {
+                "t": "玻璃电梯轿厢",
+                "x": 917,
+                "y": 460,
+                "bottom": 483
+              },
+              {
+                "t": "外置楼梯间",
+                "x": 409,
+                "y": 402,
+                "bottom": 426
+              },
+              {
+                "t": "服务塔",
+                "x": 434,
+                "y": 232,
+                "bottom": 255
+              },
+              {
+                "t": "管道束",
+                "x": 453,
+                "y": 454,
+                "bottom": 478
+              },
+              {
+                "t": "1928 年入口立面",
+                "x": 569,
+                "y": 233,
+                "bottom": 256
+              }
+            ],
+            "dockTop": 796,
+            "overlapDock": []
+          }
+        },
+        {
+          "kind": "comp",
+          "name": "all",
+          "audit": {
+            "view": "plan",
+            "comp": "all",
+            "viewport": {
+              "w": 1440,
+              "h": 900
+            },
+            "dock": {
+              "top": 795.578125,
+              "left": 0,
+              "right": 1440,
+              "bottom": 900,
+              "height": 104.421875
+            },
+            "model": {
+              "minX": 310.82181675834414,
+              "maxX": 1129.4955182955227,
+              "minY": 98.6907253855877,
+              "maxY": 786.9094851475502
+            },
+            "focus": {
+              "minX": 310.82181675834414,
+              "maxX": 1129.4955182955227,
+              "minY": 98.6907253855877,
+              "maxY": 786.9094851475502
+            },
+            "overlapAreaAll": 0,
+            "overlapAreaFocus": 0,
+            "subject": {
+              "minX": 310.82181675834414,
+              "maxX": 1129.4955182955227,
+              "minY": 98.6907253855877,
+              "maxY": 786.9094851475502
+            },
+            "overlapSubject": 0,
+            "anchors": {
+              "穹顶": {
+                "x": 708,
+                "y": 415,
+                "visible": true,
+                "onScreen": true
+              },
+              "承保大厅": {
+                "x": 710,
+                "y": 433,
+                "visible": true,
+                "onScreen": true
+              },
+              "拉蒂纳钟": {
+                "x": 710,
+                "y": 432,
+                "visible": true,
+                "onScreen": true
+              },
+              "东服务塔": {
+                "x": 1010,
+                "y": 435,
+                "visible": true,
+                "onScreen": true
+              },
+              "西服务塔": {
+                "x": 488,
+                "y": 291,
+                "visible": true,
+                "onScreen": true
+              },
+              "南立面": {
+                "x": 758,
+                "y": 626,
+                "visible": true,
+                "onScreen": true
+              }
+            },
+            "focusBelowDock": false,
+            "programs": 17,
+            "camera": {
+              "pos": [
+                -2.5,
+                242.9,
+                17.1
+              ],
+              "fov": 40.7,
+              "radius": 237
+            },
+            "calls": 133,
+            "triangles": 47730,
+            "devicePixelRatio": 1
+          },
+          "flicker": {
+            "samples": 28,
+            "mean": 22.11718808531754,
+            "min": 14.098921666666948,
+            "max": 41.91939013888884,
+            "blackFrames": 0,
+            "uniformFrames": 0,
+            "maxJump": 19.50556541666623
+          },
+          "labels": {
+            "visible": [
+              {
+                "t": "中庭 · 承保大厅",
+                "x": 649,
+                "y": 434,
+                "bottom": 457
+              },
+              {
+                "t": "筒形玻璃穹顶",
+                "x": 659,
+                "y": 379,
+                "bottom": 402
+              },
+              {
+                "t": "外置电梯井",
+                "x": 975,
+                "y": 395,
+                "bottom": 418
+              },
+              {
+                "t": "玻璃电梯轿厢",
+                "x": 917,
+                "y": 460,
+                "bottom": 483
+              },
+              {
+                "t": "外置楼梯间",
+                "x": 409,
+                "y": 402,
+                "bottom": 426
+              },
+              {
+                "t": "服务塔",
+                "x": 434,
+                "y": 232,
+                "bottom": 255
+              },
+              {
+                "t": "管道束",
+                "x": 453,
+                "y": 454,
+                "bottom": 478
+              },
+              {
+                "t": "1928 年入口立面",
+                "x": 569,
+                "y": 233,
+                "bottom": 256
+              }
+            ],
+            "dockTop": 796,
+            "overlapDock": []
+          }
+        },
+        {
+          "kind": "comp",
+          "name": "towers",
+          "audit": {
+            "view": "towers",
+            "comp": "towers",
+            "viewport": {
+              "w": 1440,
+              "h": 900
+            },
+            "dock": {
+              "top": 795.578125,
+              "left": 0,
+              "right": 1440,
+              "bottom": 900,
+              "height": 104.421875
+            },
+            "model": {
+              "minX": 181.34643168054447,
+              "maxX": 1003.1794513472497,
+              "minY": 122.66787636657996,
+              "maxY": 705.8091960152083
+            },
+            "focus": {
+              "minX": 181.34643168054447,
+              "maxX": 1003.1794513472497,
+              "minY": 122.66787636657996,
+              "maxY": 700.2964805130287
+            },
+            "overlapAreaAll": 0,
+            "overlapAreaFocus": 0,
+            "subject": {
+              "minX": 417.2856813068656,
+              "maxX": 1022.5663601155721,
+              "minY": 125.35650578788936,
+              "maxY": 751.2114556077718
+            },
+            "overlapSubject": 0,
+            "anchors": {
+              "穹顶": {
+                "x": 593,
+                "y": 292,
+                "visible": true,
+                "onScreen": true
+              },
+              "承保大厅": {
+                "x": 598,
+                "y": 510,
+                "visible": true,
+                "onScreen": true
+              },
+              "拉蒂纳钟": {
+                "x": 597,
+                "y": 503,
+                "visible": true,
+                "onScreen": true
+              },
+              "东服务塔": {
+                "x": 875,
+                "y": 394,
+                "visible": true,
+                "onScreen": true
+              },
+              "西服务塔": {
+                "x": 488,
+                "y": 337,
+                "visible": true,
+                "onScreen": true
+              },
+              "南立面": {
+                "x": 518,
+                "y": 475,
+                "visible": true,
+                "onScreen": true
+              }
+            },
+            "focusBelowDock": false,
+            "programs": 17,
+            "camera": {
+              "pos": [
+                164.5,
+                89.6,
+                180.7
+              ],
+              "fov": 33.9,
+              "radius": 222.7
+            },
+            "calls": 133,
+            "triangles": 47730,
+            "devicePixelRatio": 1
+          },
+          "flicker": {
+            "samples": 32,
+            "mean": 21.46540555555564,
+            "min": 14.098921666666948,
+            "max": 41.91939013888884,
+            "blackFrames": 0,
+            "uniformFrames": 0,
+            "maxJump": 19.50556541666623
+          },
+          "labels": {
+            "visible": [
+              {
+                "t": "服务塔",
+                "x": 452,
+                "y": 206,
+                "bottom": 229
+              },
+              {
+                "t": "塔顶清洗吊车",
+                "x": 833,
+                "y": 138,
+                "bottom": 161
+              }
+            ],
+            "dockTop": 796,
+            "overlapDock": []
+          }
+        },
+        {
+          "kind": "comp",
+          "name": "stairs",
+          "audit": {
+            "view": "towers",
+            "comp": "stairs",
+            "viewport": {
+              "w": 1440,
+              "h": 900
+            },
+            "dock": {
+              "top": 795.578125,
+              "left": 0,
+              "right": 1440,
+              "bottom": 900,
+              "height": 104.421875
+            },
+            "model": {
+              "minX": 181.34643168054447,
+              "maxX": 1003.1794513472497,
+              "minY": 122.66787636657996,
+              "maxY": 705.8091960152083
+            },
+            "focus": {
+              "minX": 218.82347650487577,
+              "maxX": 973.674105036275,
+              "minY": 158.5443653690501,
+              "maxY": 669.1514156114306
+            },
+            "overlapAreaAll": 0,
+            "overlapAreaFocus": 0,
+            "subject": {
+              "minX": 417.2856813068656,
+              "maxX": 1022.5663601155721,
+              "minY": 125.35650578788936,
+              "maxY": 751.2114556077718
+            },
+            "overlapSubject": 0,
+            "anchors": {
+              "穹顶": {
+                "x": 593,
+                "y": 292,
+                "visible": true,
+                "onScreen": true
+              },
+              "承保大厅": {
+                "x": 598,
+                "y": 510,
+                "visible": true,
+                "onScreen": true
+              },
+              "拉蒂纳钟": {
+                "x": 597,
+                "y": 503,
+                "visible": true,
+                "onScreen": true
+              },
+              "东服务塔": {
+                "x": 875,
+                "y": 394,
+                "visible": true,
+                "onScreen": true
+              },
+              "西服务塔": {
+                "x": 488,
+                "y": 337,
+                "visible": true,
+                "onScreen": true
+              },
+              "南立面": {
+                "x": 518,
+                "y": 475,
+                "visible": true,
+                "onScreen": true
+              }
+            },
+            "focusBelowDock": false,
+            "programs": 17,
+            "camera": {
+              "pos": [
+                164.5,
+                89.6,
+                180.7
+              ],
+              "fov": 33.9,
+              "radius": 222.7
+            },
+            "calls": 133,
+            "triangles": 47730,
+            "devicePixelRatio": 1
+          },
+          "flicker": {
+            "samples": 36,
+            "mean": 20.840623449074158,
+            "min": 14.098921666666948,
+            "max": 41.91939013888884,
+            "blackFrames": 0,
+            "uniformFrames": 0,
+            "maxJump": 19.50556541666623
+          },
+          "labels": {
+            "visible": [
+              {
+                "t": "外置楼梯间",
+                "x": 333,
+                "y": 315,
+                "bottom": 338
+              }
+            ],
+            "dockTop": 796,
+            "overlapDock": []
+          }
+        },
+        {
+          "kind": "comp",
+          "name": "lifts",
+          "audit": {
+            "view": "towers",
+            "comp": "lifts",
+            "viewport": {
+              "w": 1440,
+              "h": 900
+            },
+            "dock": {
+              "top": 795.578125,
+              "left": 0,
+              "right": 1440,
+              "bottom": 900,
+              "height": 104.421875
+            },
+            "model": {
+              "minX": 181.34643168054447,
+              "maxX": 1003.1794513472497,
+              "minY": 122.66787636657996,
+              "maxY": 705.8091960152083
+            },
+            "focus": {
+              "minX": 242.15799483407903,
+              "maxX": 962.114275995768,
+              "minY": 164.12711260237836,
+              "maxY": 670.875630596105
+            },
+            "overlapAreaAll": 0,
+            "overlapAreaFocus": 0,
+            "subject": {
+              "minX": 417.2856813068656,
+              "maxX": 1022.5663601155721,
+              "minY": 125.35650578788936,
+              "maxY": 751.2114556077718
+            },
+            "overlapSubject": 0,
+            "anchors": {
+              "穹顶": {
+                "x": 593,
+                "y": 292,
+                "visible": true,
+                "onScreen": true
+              },
+              "承保大厅": {
+                "x": 598,
+                "y": 510,
+                "visible": true,
+                "onScreen": true
+              },
+              "拉蒂纳钟": {
+                "x": 597,
+                "y": 503,
+                "visible": true,
+                "onScreen": true
+              },
+              "东服务塔": {
+                "x": 875,
+                "y": 394,
+                "visible": true,
+                "onScreen": true
+              },
+              "西服务塔": {
+                "x": 488,
+                "y": 337,
+                "visible": true,
+                "onScreen": true
+              },
+              "南立面": {
+                "x": 518,
+                "y": 475,
+                "visible": true,
+                "onScreen": true
+              }
+            },
+            "focusBelowDock": false,
+            "programs": 17,
+            "camera": {
+              "pos": [
+                164.5,
+                89.6,
+                180.7
+              ],
+              "fov": 33.9,
+              "radius": 222.7
+            },
+            "calls": 133,
+            "triangles": 47730,
+            "devicePixelRatio": 1
+          },
+          "flicker": {
+            "samples": 41,
+            "mean": 20.3341453523036,
+            "min": 14.098921666666948,
+            "max": 41.91939013888884,
+            "blackFrames": 0,
+            "uniformFrames": 0,
+            "maxJump": 19.50556541666623
+          },
+          "labels": {
+            "visible": [
+              {
+                "t": "外置电梯井",
+                "x": 833,
+                "y": 320,
+                "bottom": 343
+              },
+              {
+                "t": "玻璃电梯轿厢",
+                "x": 756,
+                "y": 393,
+                "bottom": 416
+              }
+            ],
+            "dockTop": 796,
+            "overlapDock": []
+          }
+        },
+        {
+          "kind": "comp",
+          "name": "ducts",
+          "audit": {
+            "view": "facade",
+            "comp": "ducts",
+            "viewport": {
+              "w": 1440,
+              "h": 900
+            },
+            "dock": {
+              "top": 795.578125,
+              "left": 0,
+              "right": 1440,
+              "bottom": 900,
+              "height": 104.421875
+            },
+            "model": {
+              "minX": -105.07635655797047,
+              "maxX": 1231.6809913624363,
+              "minY": -206.47578302955074,
+              "maxY": 792.6426660063943
+            },
+            "focus": {
+              "minX": -23.736376083976705,
+              "maxX": 1188.9255504577502,
+              "minY": -46.44698948596299,
+              "maxY": 750.5716153005926
+            },
+            "overlapAreaAll": 0,
+            "overlapAreaFocus": 0,
+            "subject": {
+              "minX": 256.1266017673566,
+              "maxX": 1183.919560144215,
+              "minY": 119.89044941338595,
+              "maxY": 759.7981353635698
+            },
+            "overlapSubject": 0,
+            "anchors": {
+              "穹顶": {
+                "x": 638,
+                "y": 146,
+                "visible": true,
+                "onScreen": true
+              },
+              "承保大厅": {
+                "x": 642,
+                "y": 502,
+                "visible": true,
+                "onScreen": true
+              },
+              "拉蒂纳钟": {
+                "x": 642,
+                "y": 491,
+                "visible": true,
+                "onScreen": true
+              },
+              "东服务塔": {
+                "x": 1148,
+                "y": 262,
+                "visible": true,
+                "onScreen": true
+              },
+              "西服务塔": {
+                "x": 376,
+                "y": 268,
+                "visible": true,
+                "onScreen": true
+              },
+              "南立面": {
+                "x": 652,
+                "y": 421,
+                "visible": true,
+                "onScreen": true
+              }
+            },
+            "focusBelowDock": false,
+            "programs": 17,
+            "camera": {
+              "pos": [
+                53.8,
+                48.2,
+                140.4
+              ],
+              "fov": 35.3,
+              "radius": 124.3
+            },
+            "calls": 133,
+            "triangles": 47730,
+            "devicePixelRatio": 1
+          },
+          "flicker": {
+            "samples": 45,
+            "mean": 20.240174688271683,
+            "min": 14.098921666666948,
+            "max": 41.91939013888884,
+            "blackFrames": 0,
+            "uniformFrames": 0,
+            "maxJump": 19.50556541666623
+          },
+          "labels": {
+            "visible": [
+              {
+                "t": "空调风管",
+                "x": 1047,
+                "y": 303,
+                "bottom": 326
+              },
+              {
+                "t": "管道束",
+                "x": 205,
+                "y": 313,
+                "bottom": 336
+              }
+            ],
+            "dockTop": 796,
+            "overlapDock": []
+          }
+        },
+        {
+          "kind": "toggle",
+          "name": "cut",
+          "audit": {
+            "view": "facade",
+            "comp": "ducts",
+            "viewport": {
+              "w": 1440,
+              "h": 900
+            },
+            "dock": {
+              "top": 795.578125,
+              "left": 0,
+              "right": 1440,
+              "bottom": 900,
+              "height": 104.421875
+            },
+            "model": {
+              "minX": -63.53594480287722,
+              "maxX": 1205.9192071354312,
+              "minY": -176.05264668233696,
+              "maxY": 772.7628316828598
+            },
+            "focus": {
+              "minX": 13.708782844897183,
+              "maxX": 1165.3163895677665,
+              "minY": -24.08087952622693,
+              "maxY": 732.809947078168
+            },
+            "overlapAreaAll": 0,
+            "overlapAreaFocus": 0,
+            "subject": {
+              "minX": 279.4814001586308,
+              "maxX": 1160.562437622818,
+              "minY": 133.88190938194737,
+              "maxY": 741.5719362653829
+            },
+            "overlapSubject": 0,
+            "anchors": {
+              "穹顶": {
+                "x": 642,
+                "y": 159,
+                "visible": true,
+                "onScreen": true
+              },
+              "承保大厅": {
+                "x": 646,
+                "y": 497,
+                "visible": true,
+                "onScreen": true
+              },
+              "拉蒂纳钟": {
+                "x": 646,
+                "y": 486,
+                "visible": true,
+                "onScreen": true
+              },
+              "东服务塔": {
+                "x": 1127,
+                "y": 269,
+                "visible": true,
+                "onScreen": true
+              },
+              "西服务塔": {
+                "x": 393,
+                "y": 274,
+                "visible": true,
+                "onScreen": true
+              },
+              "南立面": {
+                "x": 656,
+                "y": 420,
+                "visible": true,
+                "onScreen": true
+              }
+            },
+            "focusBelowDock": false,
+            "programs": 17,
+            "camera": {
+              "pos": [
+                53.8,
+                48.2,
+                140.4
+              ],
+              "fov": 37,
+              "radius": 124.3
+            },
+            "calls": 133,
+            "triangles": 47730,
+            "devicePixelRatio": 1
+          },
+          "flicker": {
+            "samples": 47,
+            "mean": 20.131166093380696,
+            "min": 14.098921666666948,
+            "max": 41.91939013888884,
+            "blackFrames": 0,
+            "uniformFrames": 0,
+            "maxJump": 19.50556541666623
+          },
+          "labels": {
+            "visible": [
+              {
+                "t": "空调风管",
+                "x": 1029,
+                "y": 306,
+                "bottom": 329
+              },
+              {
+                "t": "管道束",
+                "x": 229,
+                "y": 315,
+                "bottom": 338
+              }
+            ],
+            "dockTop": 796,
+            "overlapDock": []
+          }
+        },
+        {
+          "kind": "toggle",
+          "name": "nogrime",
+          "audit": {
+            "view": "facade",
+            "comp": "ducts",
+            "viewport": {
+              "w": 1440,
+              "h": 900
+            },
+            "dock": {
+              "top": 795.578125,
+              "left": 0,
+              "right": 1440,
+              "bottom": 900,
+              "height": 104.421875
+            },
+            "model": {
+              "minX": -46.41486311859259,
+              "maxX": 1195.301363126473,
+              "minY": -163.51360384463794,
+              "maxY": 764.5692617844692
+            },
+            "focus": {
+              "minX": 29.14198626334094,
+              "maxX": 1155.5857596819117,
+              "minY": -14.862579095360806,
+              "maxY": 725.4893895863898
+            },
+            "overlapAreaAll": 0,
+            "overlapAreaFocus": 0,
+            "subject": {
+              "minX": 289.1071933099944,
+              "maxX": 1150.9356865699795,
+              "minY": 139.6485573010009,
+              "maxY": 734.0599201256815
+            },
+            "overlapSubject": 0,
+            "anchors": {
+              "穹顶": {
+                "x": 644,
+                "y": 164,
+                "visible": true,
+                "onScreen": true
+              },
+              "承保大厅": {
+                "x": 648,
+                "y": 494,
+                "visible": true,
+                "onScreen": true
+              },
+              "拉蒂纳钟": {
+                "x": 648,
+                "y": 484,
+                "visible": true,
+                "onScreen": true
+              },
+              "东服务塔": {
+                "x": 1118,
+                "y": 272,
+                "visible": true,
+                "onScreen": true
+              },
+              "西服务塔": {
+                "x": 400,
+                "y": 277,
+                "visible": true,
+                "onScreen": true
+              },
+              "南立面": {
+                "x": 657,
+                "y": 419,
+                "visible": true,
+                "onScreen": true
+              }
+            },
+            "focusBelowDock": false,
+            "programs": 17,
+            "camera": {
+              "pos": [
+                53.8,
+                48.2,
+                140.4
+              ],
+              "fov": 37.8,
+              "radius": 124.3
+            },
+            "calls": 133,
+            "triangles": 47730,
+            "devicePixelRatio": 1
+          },
+          "flicker": {
+            "samples": 50,
+            "mean": 19.896333588888968,
+            "min": 14.098921666666948,
+            "max": 41.91939013888884,
+            "blackFrames": 0,
+            "uniformFrames": 0,
+            "maxJump": 19.50556541666623
+          },
+          "labels": {
+            "visible": [
+              {
+                "t": "空调风管",
+                "x": 1021,
+                "y": 307,
+                "bottom": 330
+              },
+              {
+                "t": "管道束",
+                "x": 239,
+                "y": 316,
+                "bottom": 339
+              }
+            ],
+            "dockTop": 796,
+            "overlapDock": []
+          }
+        }
+      ],
+      "finalPrograms": 17,
+      "flickerTotal": {
+        "samples": 51,
+        "mean": 19.84939362745106,
+        "min": 14.098921666666948,
+        "max": 41.91939013888884,
+        "blackFrames": 0,
+        "uniformFrames": 0,
+        "maxJump": 19.50556541666623
+      }
+    },
+    {
+      "tag": "narrow",
+      "viewport": {
+        "tag": "narrow",
+        "width": 390,
+        "height": 844
+      },
+      "loadMs": 1354,
+      "base": {
+        "programs": 10,
+        "calls": 133,
+        "tris": 47730,
+        "ready": true
+      },
+      "states": [
+        {
+          "kind": "view",
+          "name": "overview",
+          "audit": {
+            "view": "overview",
+            "comp": "all",
+            "viewport": {
+              "w": 390,
+              "h": 844
+            },
+            "dock": {
+              "top": 658.71875,
+              "left": 0,
+              "right": 390,
+              "bottom": 844,
+              "height": 185.28125
+            },
+            "model": {
+              "minX": 20.6841603619629,
+              "maxX": 369.37418287774125,
+              "minY": 240.82503816309605,
+              "maxY": 539.2491094186042
+            },
+            "focus": {
+              "minX": 20.6841603619629,
+              "maxX": 369.37418287774125,
+              "minY": 240.82503816309605,
+              "maxY": 539.2491094186042
+            },
+            "overlapAreaAll": 0,
+            "overlapAreaFocus": 0,
+            "subject": {
+              "minX": 20.6841603619629,
+              "maxX": 369.37418287774125,
+              "minY": 240.82503816309605,
+              "maxY": 539.2491094186042
+            },
+            "overlapSubject": 0,
+            "anchors": {
+              "穹顶": {
+                "x": 191,
+                "y": 347,
+                "visible": true,
+                "onScreen": true
+              },
+              "承保大厅": {
+                "x": 191,
+                "y": 439,
+                "visible": true,
+                "onScreen": true
+              },
+              "拉蒂纳钟": {
+                "x": 191,
+                "y": 436,
+                "visible": true,
+                "onScreen": true
+              },
+              "东服务塔": {
+                "x": 298,
+                "y": 413,
+                "visible": true,
+                "onScreen": true
+              },
+              "西服务塔": {
+                "x": 156,
+                "y": 345,
+                "visible": true,
+                "onScreen": true
+              },
+              "南立面": {
+                "x": 146,
+                "y": 434,
+                "visible": true,
+                "onScreen": true
+              }
+            },
+            "focusBelowDock": false,
+            "programs": 17,
+            "camera": {
+              "pos": [
+                336.3,
+                218.3,
+                271.8
+              ],
+              "fov": 38,
+              "radius": 473.6
+            },
+            "calls": 133,
+            "triangles": 47730,
+            "devicePixelRatio": 1
+          },
+          "flicker": {
+            "samples": 7,
+            "mean": 16.933648591269897,
+            "min": 16.428151527777796,
+            "max": 17.212500138889013,
+            "blackFrames": 0,
+            "uniformFrames": 0,
+            "maxJump": 0.7843486111112163
+          },
+          "labels": {
+            "visible": [
+              {
+                "t": "中庭 · 承保大厅",
+                "x": 123,
+                "y": 397,
+                "bottom": 420
+              },
+              {
+                "t": "筒形玻璃穹顶",
+                "x": 143,
+                "y": 315,
+                "bottom": 338
+              },
+              {
+                "t": "外置电梯井",
+                "x": 256,
+                "y": 360,
+                "bottom": 383
+              },
+              {
+                "t": "服务塔",
+                "x": 123,
+                "y": 265,
+                "bottom": 289
+              },
+              {
+                "t": "塔顶清洗吊车",
+                "x": 253,
+                "y": 288,
+                "bottom": 311
+              },
+              {
+                "t": "管道束",
+                "x": 63,
+                "y": 342,
+                "bottom": 365
+              }
+            ],
+            "dockTop": 659,
+            "overlapDock": []
+          }
+        },
+        {
+          "kind": "view",
+          "name": "facade",
+          "audit": {
+            "view": "facade",
+            "comp": "all",
+            "viewport": {
+              "w": 390,
+              "h": 844
+            },
+            "dock": {
+              "top": 658.71875,
+              "left": 0,
+              "right": 390,
+              "bottom": 844,
+              "height": 185.28125
+            },
+            "model": {
+              "minX": -103.30705404979186,
+              "maxX": 411.27309418169176,
+              "minY": 167.75555928198062,
+              "maxY": 512.8944512809425
+            },
+            "focus": {
+              "minX": -103.30705404979186,
+              "maxX": 411.27309418169176,
+              "minY": 167.75555928198062,
+              "maxY": 512.8944512809425
+            },
+            "overlapAreaAll": 0,
+            "overlapAreaFocus": 0,
+            "subject": {
+              "minX": 30.44039764606252,
+              "maxX": 359.62154097985575,
+              "minY": 270.9482555229896,
+              "maxY": 504.28969158715296
+            },
+            "overlapSubject": 0,
+            "anchors": {
+              "穹顶": {
+                "x": 161,
+                "y": 278,
+                "visible": true,
+                "onScreen": true
+              },
+              "承保大厅": {
+                "x": 162,
+                "y": 424,
+                "visible": true,
+                "onScreen": true
+              },
+              "拉蒂纳钟": {
+                "x": 162,
+                "y": 419,
+                "visible": true,
+                "onScreen": true
+              },
+              "东服务塔": {
+                "x": 365,
+                "y": 328,
+                "visible": true,
+                "onScreen": true
+              },
+              "西服务塔": {
+                "x": 38,
+                "y": 318,
+                "visible": true,
+                "onScreen": true
+              },
+              "南立面": {
+                "x": 170,
+                "y": 393,
+                "visible": true,
+                "onScreen": true
+              }
+            },
+            "focusBelowDock": false,
+            "programs": 17,
+            "camera": {
+              "pos": [
+                117.3,
+                99,
+                310.1
+              ],
+              "fov": 35.9,
+              "radius": 312.3
+            },
+            "calls": 130,
+            "triangles": 47658,
+            "devicePixelRatio": 1
+          },
+          "flicker": {
+            "samples": 14,
+            "mean": 18.531749503968324,
+            "min": 16.428151527777796,
+            "max": 23.708031944444624,
+            "blackFrames": 0,
+            "uniformFrames": 0,
+            "maxJump": 3.2837781944444053
+          },
+          "labels": {
+            "visible": [
+              {
+                "t": "中庭 · 承保大厅",
+                "x": 97,
+                "y": 378,
+                "bottom": 401
+              },
+              {
+                "t": "筒形玻璃穹顶",
+                "x": 113,
+                "y": 248,
+                "bottom": 271
+              },
+              {
+                "t": "外置电梯井",
+                "x": 323,
+                "y": 267,
+                "bottom": 290
+              },
+              {
+                "t": "玻璃电梯轿厢",
+                "x": 285,
+                "y": 314,
+                "bottom": 338
+              },
+              {
+                "t": "服务塔",
+                "x": 4,
+                "y": 215,
+                "bottom": 238
+              },
+              {
+                "t": "塔顶清洗吊车",
+                "x": 320,
+                "y": 157,
+                "bottom": 180
+              },
+              {
+                "t": "1928 年入口立面",
+                "x": 70,
+                "y": 320,
+                "bottom": 343
+              }
+            ],
+            "dockTop": 659,
+            "overlapDock": []
+          }
+        },
+        {
+          "kind": "view",
+          "name": "atrium",
+          "audit": {
+            "view": "atrium",
+            "comp": "all",
+            "viewport": {
+              "w": 390,
+              "h": 844
+            },
+            "dock": {
+              "top": 658.71875,
+              "left": 0,
+              "right": 390,
+              "bottom": 844,
+              "height": 185.28125
+            },
+            "model": {
+              "minX": -6774.85554332594,
+              "maxX": 6961.4555816522425,
+              "minY": -507.28896992936205,
+              "maxY": 9611.789851800531
+            },
+            "focus": {
+              "minX": -6774.85554332594,
+              "maxX": 6961.4555816522425,
+              "minY": -507.28896992936205,
+              "maxY": 9611.789851800531
+            },
+            "overlapAreaAll": 72259.6875,
+            "overlapAreaFocus": 72259.6875,
+            "subject": {
+              "minX": -1351.1336094438434,
+              "maxX": 3024.33959356126,
+              "minY": -1734.5735567073086,
+              "maxY": 1692.519374255183
+            },
+            "overlapSubject": -1,
+            "anchors": {
+              "穹顶": {
+                "x": 212,
+                "y": -246,
+                "visible": true,
+                "onScreen": false
+              },
+              "承保大厅": {
+                "x": 248,
+                "y": 1292,
+                "visible": true,
+                "onScreen": false
+              },
+              "拉蒂纳钟": {
+                "x": 245,
+                "y": 1146,
+                "visible": true,
+                "onScreen": false
+              },
+              "东服务塔": {
+                "x": 762,
+                "y": 496,
+                "visible": true,
+                "onScreen": false
+              },
+              "西服务塔": {
+                "x": -3502,
+                "y": -999,
+                "visible": true,
+                "onScreen": false
+              },
+              "南立面": {
+                "x": 4318,
+                "y": -1269,
+                "visible": true,
+                "onScreen": false
+              }
+            },
+            "focusBelowDock": true,
+            "programs": 17,
+            "camera": {
+              "pos": [
+                -18,
+                4.6,
+                11.5
+              ],
+              "fov": 49.5,
+              "radius": 27.2
+            },
+            "calls": 46,
+            "triangles": 42310,
+            "devicePixelRatio": 1
+          },
+          "flicker": {
+            "samples": 23,
+            "mean": 22.931372777777852,
+            "min": 16.428151527777796,
+            "max": 40.30616402777791,
+            "blackFrames": 0,
+            "uniformFrames": 0,
+            "maxJump": 12.51383013888858
+          },
+          "labels": {
+            "visible": [],
+            "dockTop": 659,
+            "overlapDock": []
+          }
+        },
+        {
+          "kind": "view",
+          "name": "towers",
+          "audit": {
+            "view": "towers",
+            "comp": "all",
+            "viewport": {
+              "w": 390,
+              "h": 844
+            },
+            "dock": {
+              "top": 658.71875,
+              "left": 0,
+              "right": 390,
+              "bottom": 844,
+              "height": 185.28125
+            },
+            "model": {
+              "minX": -98.41121623489414,
+              "maxX": 335.49757112458076,
+              "minY": 211.35839299644758,
+              "maxY": 526.1136379316823
+            },
+            "focus": {
+              "minX": -98.41121623489414,
+              "maxX": 335.49757112458076,
+              "minY": 211.35839299644758,
+              "maxY": 526.1136379316823
+            },
+            "overlapAreaAll": 0,
+            "overlapAreaFocus": 0,
+            "subject": {
+              "minX": 43.431981622800436,
+              "maxX": 346.38443677639594,
+              "minY": 224.28426399210602,
+              "maxY": 543.9918366744122
+            },
+            "overlapSubject": 0,
+            "anchors": {
+              "穹顶": {
+                "x": 118,
+                "y": 316,
+                "visible": true,
+                "onScreen": true
+              },
+              "承保大厅": {
+                "x": 120,
+                "y": 433,
+                "visible": true,
+                "onScreen": true
+              },
+              "拉蒂纳钟": {
+                "x": 120,
+                "y": 429,
+                "visible": true,
+                "onScreen": true
+              },
+              "东服务塔": {
+                "x": 266,
+                "y": 372,
+                "visible": true,
+                "onScreen": true
+              },
+              "西服务塔": {
+                "x": 55,
+                "y": 335,
+                "visible": true,
+                "onScreen": true
+              },
+              "南立面": {
+                "x": 83,
+                "y": 414,
+                "visible": true,
+                "onScreen": true
+              }
+            },
+            "focusBelowDock": false,
+            "programs": 17,
+            "camera": {
+              "pos": [
+                258.4,
+                138.8,
+                293.8
+              ],
+              "fov": 36.5,
+              "radius": 377.4
+            },
+            "calls": 130,
+            "triangles": 47658,
+            "devicePixelRatio": 1
+          },
+          "flicker": {
+            "samples": 30,
+            "mean": 23.76764867592601,
+            "min": 16.428151527777796,
+            "max": 40.899090138889015,
+            "blackFrames": 0,
+            "uniformFrames": 0,
+            "maxJump": 17.07898986111094
+          },
+          "labels": {
+            "visible": [
+              {
+                "t": "中庭 · 承保大厅",
+                "x": 50,
+                "y": 389,
+                "bottom": 412
+              },
+              {
+                "t": "筒形玻璃穹顶",
+                "x": 70,
+                "y": 285,
+                "bottom": 308
+              },
+              {
+                "t": "外置电梯井",
+                "x": 224,
+                "y": 316,
+                "bottom": 339
+              },
+              {
+                "t": "玻璃电梯轿厢",
+                "x": 181,
+                "y": 354,
+                "bottom": 377
+              },
+              {
+                "t": "服务塔",
+                "x": 22,
+                "y": 245,
+                "bottom": 268
+              },
+              {
+                "t": "塔顶清洗吊车",
+                "x": 220,
+                "y": 224,
+                "bottom": 247
+              }
+            ],
+            "dockTop": 659,
+            "overlapDock": []
+          }
+        },
+        {
+          "kind": "view",
+          "name": "plan",
+          "audit": {
+            "view": "plan",
+            "comp": "all",
+            "viewport": {
+              "w": 390,
+              "h": 844
+            },
+            "dock": {
+              "top": 658.71875,
+              "left": 0,
+              "right": 390,
+              "bottom": 844,
+              "height": 185.28125
+            },
+            "model": {
+              "minX": 5.895825456179865,
+              "maxX": 384.08155935445296,
+              "minY": 235.13713176335688,
+              "maxY": 553.2187965192228
+            },
+            "focus": {
+              "minX": 5.895825456179865,
+              "maxX": 384.08155935445296,
+              "minY": 235.13713176335688,
+              "maxY": 553.2187965192228
+            },
+            "overlapAreaAll": 0,
+            "overlapAreaFocus": 0,
+            "subject": {
+              "minX": 5.895825456179865,
+              "maxX": 384.08155935445296,
+              "minY": 235.13713176335688,
+              "maxY": 553.2187965192228
+            },
+            "overlapSubject": 0,
+            "anchors": {
+              "穹顶": {
+                "x": 187,
+                "y": 383,
+                "visible": true,
+                "onScreen": true
+              },
+              "承保大厅": {
+                "x": 188,
+                "y": 390,
+                "visible": true,
+                "onScreen": true
+              },
+              "拉蒂纳钟": {
+                "x": 188,
+                "y": 390,
+                "visible": true,
+                "onScreen": true
+              },
+              "东服务塔": {
+                "x": 340,
+                "y": 392,
+                "visible": true,
+                "onScreen": true
+              },
+              "西服务塔": {
+                "x": 74,
+                "y": 317,
+                "visible": true,
+                "onScreen": true
+              },
+              "南立面": {
+                "x": 213,
+                "y": 490,
+                "visible": true,
+                "onScreen": true
+              }
+            },
+            "focusBelowDock": false,
+            "programs": 17,
+            "camera": {
+              "pos": [
+                0.2,
+                444.4,
+                27.4
+              ],
+              "fov": 39,
+              "radius": 438.5
+            },
+            "calls": 133,
+            "triangles": 47730,
+            "devicePixelRatio": 1
+          },
+          "flicker": {
+            "samples": 37,
+            "mean": 22.31803062687699,
+            "min": 13.575385138889267,
+            "max": 40.899090138889015,
+            "blackFrames": 0,
+            "uniformFrames": 0,
+            "maxJump": 17.07898986111094
+          },
+          "labels": {
+            "visible": [
+              {
+                "t": "中庭 · 承保大厅",
+                "x": 131,
+                "y": 373,
+                "bottom": 397
+              },
+              {
+                "t": "筒形玻璃穹顶",
+                "x": 139,
+                "y": 346,
+                "bottom": 369
+              },
+              {
+                "t": "外置电梯井",
+                "x": 299,
+                "y": 354,
+                "bottom": 377
+              },
+              {
+                "t": "玻璃电梯轿厢",
+                "x": 270,
+                "y": 386,
+                "bottom": 409
+              },
+              {
+                "t": "外置楼梯间",
+                "x": 14,
+                "y": 357,
+                "bottom": 380
+              },
+              {
+                "t": "服务塔",
+                "x": 36,
+                "y": 273,
+                "bottom": 296
+              }
+            ],
+            "dockTop": 659,
+            "overlapDock": []
+          }
+        },
+        {
+          "kind": "comp",
+          "name": "all",
+          "audit": {
+            "view": "plan",
+            "comp": "all",
+            "viewport": {
+              "w": 390,
+              "h": 844
+            },
+            "dock": {
+              "top": 658.71875,
+              "left": 0,
+              "right": 390,
+              "bottom": 844,
+              "height": 185.28125
+            },
+            "model": {
+              "minX": 5.895825456179843,
+              "maxX": 384.0815593544531,
+              "minY": 235.13713176335645,
+              "maxY": 553.2187965192225
+            },
+            "focus": {
+              "minX": 5.895825456179843,
+              "maxX": 384.0815593544531,
+              "minY": 235.13713176335645,
+              "maxY": 553.2187965192225
+            },
+            "overlapAreaAll": 0,
+            "overlapAreaFocus": 0,
+            "subject": {
+              "minX": 5.895825456179843,
+              "maxX": 384.0815593544531,
+              "minY": 235.13713176335645,
+              "maxY": 553.2187965192225
+            },
+            "overlapSubject": 0,
+            "anchors": {
+              "穹顶": {
+                "x": 187,
+                "y": 383,
+                "visible": true,
+                "onScreen": true
+              },
+              "承保大厅": {
+                "x": 188,
+                "y": 390,
+                "visible": true,
+                "onScreen": true
+              },
+              "拉蒂纳钟": {
+                "x": 188,
+                "y": 390,
+                "visible": true,
+                "onScreen": true
+              },
+              "东服务塔": {
+                "x": 340,
+                "y": 392,
+                "visible": true,
+                "onScreen": true
+              },
+              "西服务塔": {
+                "x": 74,
+                "y": 317,
+                "visible": true,
+                "onScreen": true
+              },
+              "南立面": {
+                "x": 213,
+                "y": 490,
+                "visible": true,
+                "onScreen": true
+              }
+            },
+            "focusBelowDock": false,
+            "programs": 17,
+            "camera": {
+              "pos": [
+                0.2,
+                444.4,
+                27.4
+              ],
+              "fov": 39,
+              "radius": 438.5
+            },
+            "calls": 133,
+            "triangles": 47730,
+            "devicePixelRatio": 1
+          },
+          "flicker": {
+            "samples": 44,
+            "mean": 21.012602793560767,
+            "min": 13.221595416667004,
+            "max": 40.899090138889015,
+            "blackFrames": 0,
+            "uniformFrames": 0,
+            "maxJump": 17.07898986111094
+          },
+          "labels": {
+            "visible": [
+              {
+                "t": "中庭 · 承保大厅",
+                "x": 131,
+                "y": 373,
+                "bottom": 397
+              },
+              {
+                "t": "筒形玻璃穹顶",
+                "x": 139,
+                "y": 346,
+                "bottom": 369
+              },
+              {
+                "t": "外置电梯井",
+                "x": 299,
+                "y": 354,
+                "bottom": 377
+              },
+              {
+                "t": "玻璃电梯轿厢",
+                "x": 270,
+                "y": 386,
+                "bottom": 409
+              },
+              {
+                "t": "外置楼梯间",
+                "x": 14,
+                "y": 357,
+                "bottom": 380
+              },
+              {
+                "t": "服务塔",
+                "x": 36,
+                "y": 273,
+                "bottom": 296
+              }
+            ],
+            "dockTop": 659,
+            "overlapDock": []
+          }
+        },
+        {
+          "kind": "comp",
+          "name": "towers",
+          "audit": {
+            "view": "towers",
+            "comp": "towers",
+            "viewport": {
+              "w": 390,
+              "h": 844
+            },
+            "dock": {
+              "top": 658.71875,
+              "left": 0,
+              "right": 390,
+              "bottom": 844,
+              "height": 185.28125
+            },
+            "model": {
+              "minX": -104.43397187241483,
+              "maxX": 338.3815186075942,
+              "minY": 208.63570230792627,
+              "maxY": 529.8518247453874
+            },
+            "focus": {
+              "minX": -104.43397187241483,
+              "maxX": 338.3815186075942,
+              "minY": 208.63570230792627,
+              "maxY": 527.0824739779355
+            },
+            "overlapAreaAll": 0,
+            "overlapAreaFocus": 0,
+            "subject": {
+              "minX": 40.32079470614787,
+              "maxX": 349.49185537384324,
+              "minY": 221.82689841081122,
+              "maxY": 548.0970033999563
+            },
+            "overlapSubject": 0,
+            "anchors": {
+              "穹顶": {
+                "x": 117,
+                "y": 315,
+                "visible": true,
+                "onScreen": true
+              },
+              "承保大厅": {
+                "x": 119,
+                "y": 435,
+                "visible": true,
+                "onScreen": true
+              },
+              "拉蒂纳钟": {
+                "x": 118,
+                "y": 431,
+                "visible": true,
+                "onScreen": true
+              },
+              "东服务塔": {
+                "x": 268,
+                "y": 373,
+                "visible": true,
+                "onScreen": true
+              },
+              "西服务塔": {
+                "x": 52,
+                "y": 335,
+                "visible": true,
+                "onScreen": true
+              },
+              "南立面": {
+                "x": 80,
+                "y": 416,
+                "visible": true,
+                "onScreen": true
+              }
+            },
+            "focusBelowDock": false,
+            "programs": 17,
+            "camera": {
+              "pos": [
+                258.4,
+                138.8,
+                293.8
+              ],
+              "fov": 35.8,
+              "radius": 377.4
+            },
+            "calls": 130,
+            "triangles": 47658,
+            "devicePixelRatio": 1
+          },
+          "flicker": {
+            "samples": 50,
+            "mean": 20.423313486111276,
+            "min": 13.221595416667004,
+            "max": 40.899090138889015,
+            "blackFrames": 0,
+            "uniformFrames": 0,
+            "maxJump": 17.07898986111094
+          },
+          "labels": {
+            "visible": [
+              {
+                "t": "服务塔",
+                "x": 19,
+                "y": 244,
+                "bottom": 267
+              },
+              {
+                "t": "塔顶清洗吊车",
+                "x": 221,
+                "y": 223,
+                "bottom": 246
+              }
+            ],
+            "dockTop": 659,
+            "overlapDock": []
+          }
+        },
+        {
+          "kind": "comp",
+          "name": "stairs",
+          "audit": {
+            "view": "towers",
+            "comp": "stairs",
+            "viewport": {
+              "w": 390,
+              "h": 844
+            },
+            "dock": {
+              "top": 658.71875,
+              "left": 0,
+              "right": 390,
+              "bottom": 844,
+              "height": 185.28125
+            },
+            "model": {
+              "minX": -100.14555029701941,
+              "maxX": 336.3280428644619,
+              "minY": 210.57435733471223,
+              "maxY": 527.1900994572349
+            },
+            "focus": {
+              "minX": -81.76196969975062,
+              "maxX": 320.62393689951915,
+              "minY": 231.9802880890948,
+              "maxY": 510.2293030485304
+            },
+            "overlapAreaAll": 0,
+            "overlapAreaFocus": 0,
+            "subject": {
+              "minX": 42.53607321011736,
+              "maxX": 347.27926005052313,
+              "minY": 223.57663228874034,
+              "maxY": 545.1739750362045
+            },
+            "overlapSubject": 0,
+            "anchors": {
+              "穹顶": {
+                "x": 118,
+                "y": 315,
+                "visible": true,
+                "onScreen": true
+              },
+              "承保大厅": {
+                "x": 120,
+                "y": 434,
+                "visible": true,
+                "onScreen": true
+              },
+              "拉蒂纳钟": {
+                "x": 120,
+                "y": 430,
+                "visible": true,
+                "onScreen": true
+              },
+              "东服务塔": {
+                "x": 267,
+                "y": 372,
+                "visible": true,
+                "onScreen": true
+              },
+              "西服务塔": {
+                "x": 55,
+                "y": 335,
+                "visible": true,
+                "onScreen": true
+              },
+              "南立面": {
+                "x": 82,
+                "y": 415,
+                "visible": true,
+                "onScreen": true
+              }
+            },
+            "focusBelowDock": false,
+            "programs": 17,
+            "camera": {
+              "pos": [
+                258.4,
+                138.8,
+                293.8
+              ],
+              "fov": 36.3,
+              "radius": 377.4
+            },
+            "calls": 130,
+            "triangles": 47658,
+            "devicePixelRatio": 1
+          },
+          "flicker": {
+            "samples": 57,
+            "mean": 19.823476403508927,
+            "min": 13.221595416667004,
+            "max": 40.899090138889015,
+            "blackFrames": 0,
+            "uniformFrames": 0,
+            "maxJump": 17.07898986111094
+          },
+          "labels": {
+            "visible": [],
+            "dockTop": 659,
+            "overlapDock": []
+          }
+        },
+        {
+          "kind": "comp",
+          "name": "lifts",
+          "audit": {
+            "view": "towers",
+            "comp": "lifts",
+            "viewport": {
+              "w": 390,
+              "h": 844
+            },
+            "dock": {
+              "top": 658.71875,
+              "left": 0,
+              "right": 390,
+              "bottom": 844,
+              "height": 185.28125
+            },
+            "model": {
+              "minX": -100.14555029701941,
+              "maxX": 336.3280428644619,
+              "minY": 210.57435733471223,
+              "maxY": 527.1900994572349
+            },
+            "focus": {
+              "minX": -69.70005265283044,
+              "maxX": 314.9028092406769,
+              "minY": 235.3841651855474,
+              "maxY": 511.8738845369871
+            },
+            "overlapAreaAll": 0,
+            "overlapAreaFocus": 0,
+            "subject": {
+              "minX": 42.53607321011736,
+              "maxX": 347.27926005052313,
+              "minY": 223.57663228874034,
+              "maxY": 545.1739750362045
+            },
+            "overlapSubject": 0,
+            "anchors": {
+              "穹顶": {
+                "x": 118,
+                "y": 315,
+                "visible": true,
+                "onScreen": true
+              },
+              "承保大厅": {
+                "x": 120,
+                "y": 434,
+                "visible": true,
+                "onScreen": true
+              },
+              "拉蒂纳钟": {
+                "x": 120,
+                "y": 430,
+                "visible": true,
+                "onScreen": true
+              },
+              "东服务塔": {
+                "x": 267,
+                "y": 372,
+                "visible": true,
+                "onScreen": true
+              },
+              "西服务塔": {
+                "x": 55,
+                "y": 335,
+                "visible": true,
+                "onScreen": true
+              },
+              "南立面": {
+                "x": 82,
+                "y": 415,
+                "visible": true,
+                "onScreen": true
+              }
+            },
+            "focusBelowDock": false,
+            "programs": 17,
+            "camera": {
+              "pos": [
+                258.4,
+                138.8,
+                293.8
+              ],
+              "fov": 36.3,
+              "radius": 377.4
+            },
+            "calls": 130,
+            "triangles": 47658,
+            "devicePixelRatio": 1
+          },
+          "flicker": {
+            "samples": 64,
+            "mean": 19.455842764757094,
+            "min": 13.221595416667004,
+            "max": 40.899090138889015,
+            "blackFrames": 0,
+            "uniformFrames": 0,
+            "maxJump": 17.07898986111094
+          },
+          "labels": {
+            "visible": [
+              {
+                "t": "外置电梯井",
+                "x": 224,
+                "y": 316,
+                "bottom": 339
+              },
+              {
+                "t": "玻璃电梯轿厢",
+                "x": 181,
+                "y": 354,
+                "bottom": 378
+              }
+            ],
+            "dockTop": 659,
+            "overlapDock": []
+          }
+        },
+        {
+          "kind": "comp",
+          "name": "ducts",
+          "audit": {
+            "view": "facade",
+            "comp": "ducts",
+            "viewport": {
+              "w": 390,
+              "h": 844
+            },
+            "dock": {
+              "top": 658.71875,
+              "left": 0,
+              "right": 390,
+              "bottom": 844,
+              "height": 185.28125
+            },
+            "model": {
+              "minX": -99.131067643039,
+              "maxX": 408.2454973173603,
+              "minY": 170.2227969108346,
+              "maxY": 510.53010580821524
+            },
+            "focus": {
+              "minX": -75.40335730867167,
+              "maxX": 390.32579911517695,
+              "minY": 201.4390593572025,
+              "maxY": 499.88504699689844
+            },
+            "overlapAreaAll": 0,
+            "overlapAreaFocus": 0,
+            "subject": {
+              "minX": 32.744059772724825,
+              "maxX": 357.3170117772851,
+              "minY": 271.9709034549914,
+              "maxY": 502.04580374030763
+            },
+            "overlapSubject": 0,
+            "anchors": {
+              "穹顶": {
+                "x": 161,
+                "y": 278,
+                "visible": true,
+                "onScreen": true
+              },
+              "承保大厅": {
+                "x": 162,
+                "y": 423,
+                "visible": true,
+                "onScreen": true
+              },
+              "拉蒂纳钟": {
+                "x": 162,
+                "y": 418,
+                "visible": true,
+                "onScreen": true
+              },
+              "东服务塔": {
+                "x": 363,
+                "y": 328,
+                "visible": true,
+                "onScreen": true
+              },
+              "西服务塔": {
+                "x": 40,
+                "y": 318,
+                "visible": true,
+                "onScreen": true
+              },
+              "南立面": {
+                "x": 171,
+                "y": 392,
+                "visible": true,
+                "onScreen": true
+              }
+            },
+            "focusBelowDock": false,
+            "programs": 17,
+            "camera": {
+              "pos": [
+                117.3,
+                99,
+                310.1
+              ],
+              "fov": 36.4,
+              "radius": 312.3
+            },
+            "calls": 130,
+            "triangles": 47658,
+            "devicePixelRatio": 1
+          },
+          "flicker": {
+            "samples": 71,
+            "mean": 19.164898127934414,
+            "min": 13.221595416667004,
+            "max": 40.899090138889015,
+            "blackFrames": 0,
+            "uniformFrames": 0,
+            "maxJump": 17.07898986111094
+          },
+          "labels": {
+            "visible": [
+              {
+                "t": "空调风管",
+                "x": 301,
+                "y": 321,
+                "bottom": 344
+              }
+            ],
+            "dockTop": 659,
+            "overlapDock": []
+          }
+        },
+        {
+          "kind": "toggle",
+          "name": "cut",
+          "audit": {
+            "view": "facade",
+            "comp": "ducts",
+            "viewport": {
+              "w": 390,
+              "h": 844
+            },
+            "dock": {
+              "top": 658.71875,
+              "left": 0,
+              "right": 390,
+              "bottom": 844,
+              "height": 185.28125
+            },
+            "model": {
+              "minX": -88.39561991048465,
+              "maxX": 400.4622804372196,
+              "minY": 176.56546616989198,
+              "maxY": 504.45194731538135
+            },
+            "focus": {
+              "minX": -65.53394387895045,
+              "maxX": 383.1966307344835,
+              "minY": 206.6423707218895,
+              "maxY": 494.19542098176106
+            },
+            "overlapAreaAll": 0,
+            "overlapAreaFocus": 0,
+            "subject": {
+              "minX": 38.666216107873865,
+              "maxX": 351.3926264003747,
+              "minY": 274.5998831387034,
+              "maxY": 496.2773125741084
+            },
+            "overlapSubject": 0,
+            "anchors": {
+              "穹顶": {
+                "x": 163,
+                "y": 281,
+                "visible": true,
+                "onScreen": true
+              },
+              "承保大厅": {
+                "x": 163,
+                "y": 420,
+                "visible": true,
+                "onScreen": true
+              },
+              "拉蒂纳钟": {
+                "x": 163,
+                "y": 415,
+                "visible": true,
+                "onScreen": true
+              },
+              "东服务塔": {
+                "x": 356,
+                "y": 328,
+                "visible": true,
+                "onScreen": true
+              },
+              "西服务塔": {
+                "x": 46,
+                "y": 319,
+                "visible": true,
+                "onScreen": true
+              },
+              "南立面": {
+                "x": 172,
+                "y": 390,
+                "visible": true,
+                "onScreen": true
+              }
+            },
+            "focusBelowDock": false,
+            "programs": 17,
+            "camera": {
+              "pos": [
+                117.3,
+                99,
+                310.1
+              ],
+              "fov": 37.6,
+              "radius": 312.3
+            },
+            "calls": 133,
+            "triangles": 47730,
+            "devicePixelRatio": 1
+          },
+          "flicker": {
+            "samples": 74,
+            "mean": 18.986000795795935,
+            "min": 13.221595416667004,
+            "max": 40.899090138889015,
+            "blackFrames": 0,
+            "uniformFrames": 0,
+            "maxJump": 17.07898986111094
+          },
+          "labels": {
+            "visible": [
+              {
+                "t": "空调风管",
+                "x": 296,
+                "y": 320,
+                "bottom": 344
+              }
+            ],
+            "dockTop": 659,
+            "overlapDock": []
+          }
+        },
+        {
+          "kind": "toggle",
+          "name": "nogrime",
+          "audit": {
+            "view": "facade",
+            "comp": "ducts",
+            "viewport": {
+              "w": 390,
+              "h": 844
+            },
+            "dock": {
+              "top": 658.71875,
+              "left": 0,
+              "right": 390,
+              "bottom": 844,
+              "height": 185.28125
+            },
+            "model": {
+              "minX": -85.92927793015842,
+              "maxX": 398.67417853297724,
+              "minY": 178.0226193181022,
+              "maxY": 503.0555623832006
+            },
+            "focus": {
+              "minX": -63.26656302355266,
+              "maxX": 381.5587887273169,
+              "minY": 207.8377698868932,
+              "maxY": 492.8882967850741
+            },
+            "overlapAreaAll": 0,
+            "overlapAreaFocus": 0,
+            "subject": {
+              "minX": 40.02676139180659,
+              "maxX": 350.0315690204951,
+              "minY": 275.20386008693083,
+              "maxY": 494.952070042938
+            },
+            "overlapSubject": 0,
+            "anchors": {
+              "穹顶": {
+                "x": 163,
+                "y": 281,
+                "visible": true,
+                "onScreen": true
+              },
+              "承保大厅": {
+                "x": 164,
+                "y": 419,
+                "visible": true,
+                "onScreen": true
+              },
+              "拉蒂纳钟": {
+                "x": 164,
+                "y": 415,
+                "visible": true,
+                "onScreen": true
+              },
+              "东服务塔": {
+                "x": 355,
+                "y": 329,
+                "visible": true,
+                "onScreen": true
+              },
+              "西服务塔": {
+                "x": 47,
+                "y": 319,
+                "visible": true,
+                "onScreen": true
+              },
+              "南立面": {
+                "x": 172,
+                "y": 390,
+                "visible": true,
+                "onScreen": true
+              }
+            },
+            "focusBelowDock": false,
+            "programs": 17,
+            "camera": {
+              "pos": [
+                117.3,
+                99,
+                310.1
+              ],
+              "fov": 38,
+              "radius": 312.3
+            },
+            "calls": 133,
+            "triangles": 47730,
+            "devicePixelRatio": 1
+          },
+          "flicker": {
+            "samples": 78,
+            "mean": 18.763256007834897,
+            "min": 13.221595416667004,
+            "max": 40.899090138889015,
+            "blackFrames": 0,
+            "uniformFrames": 0,
+            "maxJump": 17.07898986111094
+          },
+          "labels": {
+            "visible": [
+              {
+                "t": "空调风管",
+                "x": 295,
+                "y": 320,
+                "bottom": 343
+              }
+            ],
+            "dockTop": 659,
+            "overlapDock": []
+          }
+        }
+      ],
+      "finalPrograms": 17,
+      "flickerTotal": {
+        "samples": 79,
+        "mean": 18.71804731715907,
+        "min": 13.221595416667004,
+        "max": 40.899090138889015,
+        "blackFrames": 0,
+        "uniformFrames": 0,
+        "maxJump": 17.07898986111094
+      }
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": []
+}
