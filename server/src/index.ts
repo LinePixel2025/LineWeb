@@ -18,7 +18,7 @@ import driveFavoritesRoutes from './routes/driveFavorites.js'
 import deviceRoutes from './routes/devices.js'
 import statsRoutes from './routes/stats.js'
 import avatarRoutes from './routes/avatar.js'
-import healthRoutes from './routes/health.js'
+import healthRoutes, { healthSyncHandlers } from './routes/health.js'
 import aiRoutes from './routes/ai.js'
 import aiChatRoutes from './routes/aiChat.js'
 import oidcRoutes from './routes/oidc.js'
@@ -193,6 +193,9 @@ app.use('/api', (req, _res, next) => {
   recordRequest(req)
   next()
 })
+
+// Health sync has its own bearer credential and user-level guards.
+app.post('/api/health/sync', ...healthSyncHandlers)
 
 // 全局认证中间件 — 除精确公开路径外，所有 API 请求必须携带账号登录令牌
 // 注意：req.path 在 /api 中间件中不含 /api 前缀（如 /auth/login 而非 /api/auth/login）
@@ -385,6 +388,7 @@ app.get('/api', (_req, res) => {
 
     health: {
       screenTime: { method: 'GET', path: '/api/health/screen-time', auth: true, description: '获取今日屏幕时间' },
+      sync: { method: 'POST', path: '/api/health/sync', auth: 'health:sync', description: '使用统一登录签发的专用凭证同步每日累计时长' },
       screenTimeRange: { method: 'GET', path: '/api/health/screen-time/range?from=&to=', auth: true, description: '获取日期范围内的屏幕时间历史' },
       push: { method: 'POST', path: '/api/health/push', auth: true, description: '推送屏幕时间（设备登录后的同一令牌）' },
       dailyGoal: { method: 'GET', path: '/api/health/daily-goal', auth: true, description: '获取今日使用目标' },

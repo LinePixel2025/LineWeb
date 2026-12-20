@@ -30,6 +30,7 @@ async function main() {
   const { default: authRouter } = await import('../src/routes/auth.js')
   const { default: oauthRouter } = await import('../src/routes/oauth.js')
   const { default: oidcRouter } = await import('../src/routes/oidc.js')
+  const { healthSyncHandlers } = await import('../src/routes/health.js')
   const { errorHandler } = await import('../src/middleware/errorHandler.js')
   const { loginUser } = await import('../src/services/authService.js')
   const app = express()
@@ -37,8 +38,9 @@ async function main() {
   app.use('/api/auth', authRouter)
   app.use('/api/oauth', oauthRouter)
   app.use('/oidc', oidcRouter)
+  app.post('/api/health/sync', ...healthSyncHandlers)
   app.use('/api', (_req, res) => { res.status(404).json({ error: 'Not in test fixture' }) })
-  const dist = resolve('../client/dist')
+  const dist = resolve(process.env.OIDC_TEST_DIST || '../client/dist')
   app.use(express.static(dist))
   const serviceSessions = new Map<string, string>()
   app.get('/local/account', (req, res) => {
@@ -87,13 +89,13 @@ async function main() {
     const a = await register('A', 'silent', ['email'])
     const b = await register('B', 'once', [])
     await api('clients', undefined, account.token, 403)
-    const begin = async (service: typeof a, prompt?: string) => {
+    const begin = async (service: typeof a, prompt?: string, scope = 'openid profile email roles') => {
       const verifier = oidc.randomPKCECodeVerifier()
       const code_challenge = await oidc.calculatePKCECodeChallenge(verifier)
       const state = oidc.randomState()
       const nonce = oidc.randomNonce()
       const url = oidc.buildAuthorizationUrl(service.config, {
-        redirect_uri: service.redirect_uri, scope: 'openid profile email roles', code_challenge,
+        redirect_uri: service.redirect_uri, scope, code_challenge,
         code_challenge_method: 'S256', state, nonce, ...(prompt && { prompt }),
       })
       const start = await fetch(url, { redirect: 'manual' })
@@ -117,6 +119,40 @@ async function main() {
     }, admin, 400)
     const tokens = await first.exchange(auto.redirect)
     const sub = String(account.user.id)
+    assert.equal(tokens.refresh_token, undefined)
+    const offline = await begin(a, 'none', 'openid offline_access')
+    assert.equal(new URL((await offline.interact()).redirect).searchParams.get('error'), 'consent_required')
+    const connectOffline = async (service: typeof a, scope = 'openid email offline_access') => {
+      const request = await begin(service, 'consent', scope)
+      const check = await request.interact()
+      assert(check.fields.includes('offline_access'))
+      return request.exchange((await request.interact('allow', check.revision)).redirect)
+    }
+    const confidential = await connectOffline(a)
+    assert.equal(confidential.refresh_expires_in, 2592000)
+    const postRefresh = async (client_id: string, refresh_token: string, extra = {}) => {
+      const response = await fetch(issuer + '/token', {
+        method: 'POST', body: new URLSearchParams({ grant_type: 'refresh_token', client_id, refresh_token, ...extra }),
+      })
+      return response.status
+    }
+    assert.equal(await postRefresh(a.client.clientId, confidential.refresh_token!), 401)
+    assert.equal(await postRefresh(b.client.clientId, confidential.refresh_token!), 400)
+    const freshIdentity = await oidc.refreshTokenGrant(a.config, confidential.refresh_token!)
+    assert.equal(freshIdentity.claims()?.sub, sub)
+    assert.notEqual(freshIdentity.refresh_token, confidential.refresh_token)
+    assert.equal((await oidc.fetchUserInfo(a.config, freshIdentity.access_token, sub)).email, 'user@example.test')
+    await assert.rejects(oidc.refreshTokenGrant(a.config, confidential.refresh_token!))
+    await assert.rejects(oidc.refreshTokenGrant(a.config, freshIdentity.refresh_token!))
+    await assert.rejects(oidc.fetchUserInfo(a.config, freshIdentity.access_token, sub))
+    const parallelApp = await register('Concurrent', 'once', [])
+    const parallel = await connectOffline(parallelApp)
+    const attempts = await Promise.all([1, 2].map(() => postRefresh(parallelApp.client.clientId, parallel.refresh_token!)))
+    assert.deepEqual(attempts.sort(), [200, 400])
+    const expired = await connectOffline(a)
+    await db.oidcRefreshToken.updateMany({ data: { expiresAt: new Date(0) } })
+    await assert.rejects(oidc.refreshTokenGrant(a.config, expired.refresh_token!))
+    console.log('OIDC offline consent, rotation, replay, concurrency and expiry passed')
     assert.equal(tokens.claims()?.sub, sub)
     const jwks = await (await fetch(issuer + '/jwks')).json()
     assert(!jwks.keys[0].d)
@@ -212,6 +248,68 @@ async function main() {
     await api('token', { ...refresh, refresh_token: refreshed.refresh_token }, admin, 400)
     console.log('Legacy OAuth authorization, refresh and revoke passed')
 
+    const health = await register('Health', 'silent', ['healthSync'])
+    const scope = 'openid health:sync'
+    const blocked = new URL(first.url)
+    blocked.searchParams.set('scope', scope)
+    const denied = await fetch(blocked, { redirect: 'manual' })
+    assert.equal(new URL(denied.headers.get('location')!).searchParams.get('error'), 'invalid_scope')
+    const hidden = await begin(health, 'none', scope)
+    assert.equal(new URL((await hidden.interact()).redirect).searchParams.get('error'), 'consent_required')
+    const ask = await begin(health, undefined, scope)
+    const syncConsent = await ask.interact()
+    assert(syncConsent.fields.includes('healthSync'))
+    const issued = await ask.exchange((await ask.interact('allow', syncConsent.revision)).redirect)
+    const credential = String(issued.health_sync_token)
+    assert.match(credential, /^lhs_[a-f0-9]{64}$/)
+    assert.equal(issued.health_sync_expires_in, 2592000)
+    const date = '2025-01-01'
+    const sync = async (token: string, status: number, body = {}) => {
+      const response = await fetch(base + '/api/health/sync', {
+        method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ date, totalSeconds: 5400, ...body }),
+      })
+      const result = await response.json()
+      assert.equal(response.status, status, JSON.stringify(result))
+      return result
+    }
+    await sync(issued.access_token, 401)
+    await sync(account.token, 401)
+    await assert.rejects(oidc.fetchUserInfo(health.config, credential, sub))
+    await sync(credential, 400, { userId: 1 })
+    await sync(credential, 400, { date: '2025-02-30' })
+    await sync(credential, 400, { totalSeconds: 86401 })
+    await sync(credential, 200)
+    assert.equal((await sync(credential, 200)).totalSeconds, 5400)
+    const row = await db.screenTimeLog.findUniqueOrThrow({ where: { userId_date: { userId: account.user.id, date } } })
+    assert.equal(row.totalSeconds, 5400)
+    await db.oAuthCode.updateMany({ where: { healthSyncHash: { not: null } }, data: { expiresAt: new Date(0) } })
+    const plain = await begin(health)
+    assert.equal((await plain.exchange((await plain.interact()).redirect)).health_sync_token, undefined)
+    await sync(credential, 200)
+    await db.oAuthCode.updateMany({ where: { healthSyncHash: { not: null } }, data: { healthSyncExpiresAt: new Date(0) } })
+    await sync(credential, 401)
+    const renew = await begin(health, undefined, scope)
+    const renewed = await renew.exchange((await renew.interact()).redirect)
+    await sync(String(renewed.health_sync_token), 200)
+    const background = await connectOffline(health, scope + ' offline_access')
+    await db.oAuthCode.updateMany({ where: { oidcRefreshTokens: { some: {} } }, data: { expiresAt: new Date(0) } })
+    const otherLogin = await begin(health)
+    await otherLogin.exchange((await otherLogin.interact()).redirect)
+    assert.equal(await postRefresh(health.client.clientId, background.refresh_token!, { scope: 'openid email' }), 400)
+    const updated = await oidc.refreshTokenGrant(health.config, background.refresh_token!)
+    await sync(String(background.health_sync_token), 401)
+    await sync(String(updated.health_sync_token), 200)
+    await oidc.tokenRevocation(health.config, updated.refresh_token!)
+    await sync(String(updated.health_sync_token), 401)
+    await assert.rejects(oidc.refreshTokenGrant(health.config, updated.refresh_token!))
+    const revokeAll = await connectOffline(health, scope + ' offline_access')
+    const healthGrant = (await api('grants', undefined, account.token)).grants.find((g: any) => g.client.name === 'Health')
+    await api('grants/' + healthGrant.id, undefined, account.token, 200, 'DELETE')
+    await sync(String(renewed.health_sync_token), 401)
+    await assert.rejects(oidc.refreshTokenGrant(health.config, revokeAll.refresh_token!))
+    console.log('Health sync consent, isolation, expiry and revocation passed')
+
     if (process.argv.includes('--browser')) {
       const { chromium } = await import('../../client/node_modules/playwright/index.mjs')
       browser = await chromium.launch({ headless: true })
@@ -245,6 +343,14 @@ async function main() {
       await page.getByRole('button', { name: '同意并登录' }).click()
       await page.waitForURL(b.redirect_uri + '?**')
       await other.exchange(page.url())
+      const mobile = await begin(health, 'consent', scope + ' offline_access')
+      await page.goto(mobile.url.href)
+      await page.getByText('离线访问', { exact: true }).waitFor()
+      await page.getByText('数字健康同步', { exact: true }).waitFor()
+      await page.getByText(/同一天的上报会覆盖其他设备的记录/).waitFor()
+      await page.getByRole('button', { name: '同意并登录' }).click()
+      await page.waitForURL(health.redirect_uri + '?**')
+      await sync(String((await mobile.exchange(page.url())).health_sync_token), 200)
       const logout = await page.request.post(base + '/api/auth/logout', { headers: {
         Authorization: 'Bearer ' + await page.evaluate(() => localStorage.getItem('lineweb_token')),
       } })
@@ -264,6 +370,7 @@ async function main() {
       await adminPage.getByPlaceholder('例如：Time Master 桌面版').fill('Browser')
       await adminPage.locator('textarea').fill(base + '/callback/browser')
       await adminPage.getByLabel('邮箱', { exact: true }).check()
+      await adminPage.getByLabel('数字健康同步', { exact: true }).check()
       await adminPage.getByRole('button', { name: '保存', exact: true }).click()
       await adminPage.getByText('请立即保存应用密钥').waitFor()
       console.log('Browser login, consent, second service and admin registration passed')

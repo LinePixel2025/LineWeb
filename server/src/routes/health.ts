@@ -1,5 +1,10 @@
 import { Router, Request, Response } from 'express'
 import { authenticate } from '../middleware/auth.js'
+import { asyncHandler } from '../lib/asyncHandler.js'
+import { healthSyncAccount } from '../services/oidcService.js'
+import { requireFeature } from '../middleware/featureGuard.js'
+import { userApiLimiter } from '../middleware/rateLimits.js'
+import { requireCrisisSettled } from '../middleware/crisisGuard.js'
 import {
   pushScreenTimeSchema,
   setDailyGoalSchema,
@@ -14,6 +19,34 @@ import {
 } from '../services/screenTimeService.js'
 
 const router = Router()
+
+// Mounted only on POST /api/health/sync, outside the account JWT middleware.
+export const healthSyncHandlers = [
+  asyncHandler(async (req, res, next) => {
+    res.set('Cache-Control', 'no-store')
+    const token = /^Bearer (lhs_[a-f0-9]{64})$/i.exec(req.headers.authorization ?? '')?.[1]
+    const account = token && await healthSyncAccount(token)
+    if (!account) {
+      res.status(401).json({ error: 'invalid_token' })
+      return
+    }
+    req.user = { ...account, role: 'app', capabilities: [], canAccessDrive: false, storageQuota: 0n }
+    next()
+  }),
+  userApiLimiter, requireCrisisSettled(), requireFeature('oauthApps'),
+  asyncHandler(async (req, res) => {
+    const parsed = pushScreenTimeSchema.strict().safeParse(req.body)
+    if (!parsed.success || !Number.isFinite(Date.parse(parsed.data.date))
+      || new Date(parsed.data.date).toISOString().slice(0, 10) !== parsed.data.date
+      || parsed.data.date > getTodayDate()) {
+      res.status(400).json({ error: '请提交有效的非未来日期和当天累计秒数' })
+      return
+    }
+    const { date, totalSeconds } = parsed.data
+    const { reportedAt } = await pushScreenTime(req.user!.userId, totalSeconds, date)
+    res.json({ date, totalSeconds, reportedAt })
+  }),
+]
 
 function getTodayDate(): string {
   // Asia/Shanghai (UTC+8) — China does not observe DST
