@@ -115,6 +115,11 @@ export default function HomePage() {
                   <h2 className="gh-section-title" id="home-shortcuts-title">快捷入口</h2>
                 </div>
                 <div className="gh-shortcut-grid">
+                  <Link to="/apps" className="gh-shortcut-item">
+                    <span className="gh-shortcut-icon"><Icon name="grid" size={19} /></span>
+                    <span className="gh-shortcut-label">应用中心</span>
+                    <span className="gh-shortcut-hint">下载最新版本</span>
+                  </Link>
                   {showPosts && (
                     <Link to="/posts" className="gh-shortcut-item">
                       <span className="gh-shortcut-icon"><Icon name="book" size={19} /></span>

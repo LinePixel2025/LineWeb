@@ -75,6 +75,7 @@ const WebProxyViewPage = lazy(() => import('./pages/WebProxyViewPage'))
 const ProfilePage = lazy(() => import('./pages/ProfilePage'))
 const DynamicPage = lazy(() => import('./pages/DynamicPage'))
 const DrivePage = lazy(() => import('./pages/DrivePage'))
+const AppCenterPage = lazy(() => import('./pages/AppCenterPage'))
 const ChatPage = lazy(() => import('./pages/ChatPage'))
 const AdminPage = lazy(() => import('./pages/AdminPage'))
 const EditorPage = lazy(() => import('./pages/EditorPage'))
@@ -379,6 +380,7 @@ export default function App() {
                       <Route path="/points" element={
                         <ProtectedRoute><PointsPage /></ProtectedRoute>
                       } />
+                      <Route path="/apps" element={<ProtectedRoute><AppCenterPage /></ProtectedRoute>} />
                       <Route element={<RequireFeature feature="drive" />}>
                         <Route path="/drive" element={
                           <ProtectedRoute><DrivePage /></ProtectedRoute>

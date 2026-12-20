@@ -227,6 +227,30 @@ const publish = (admin: boolean) => asyncHandler(async (req, res) => {
 updateFeed.post('/:id/releases/:version', publish(false))
 updateAdmin.post('/manage/:id/releases/:version', publish(true))
 
+updateFeed.get('/catalog', asyncHandler(async (_req, res) => {
+  const apps = []
+  const entries = await readdir(root, { withFileTypes: true }).catch(error => {
+    if (error.code === 'ENOENT') return []
+    throw error
+  })
+  for (const entry of entries) {
+    if (!entry.isDirectory() || !/^app-[a-z0-9][a-z0-9_-]{0,63}$/.test(entry.name)) continue
+    const id = entry.name.slice(4)
+    const [v] = await versions(id)
+    if (!v) continue
+    try {
+      const { name } = await readJson(config(id))
+      const { filename, size, publishedAt, notes } = await release(id, v)
+      apps.push({ id, name, version: v, filename, size, publishedAt, notes })
+    } catch (error) {
+      // A concurrent withdrawal can remove the release after enumeration.
+      if (!(error instanceof AppError && error.status === 404)) throw error
+    }
+  }
+  apps.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+  res.set('Cache-Control', 'no-store').json({ apps })
+}))
+
 updateFeed.get('/:id/latest', asyncHandler(async (req, res) => {
   const id = appId(req.params.id)
   const { name } = await readJson(config(id))

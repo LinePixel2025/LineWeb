@@ -32,6 +32,8 @@
     svg.setAttribute('stroke-linejoin', 'round')
     svg.setAttribute('aria-hidden', 'true')
     const paths = {
+      grid: ['M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z'],
+      user: ['M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21a8 7 0 0 1 16 0'],
       book: ['M4 5.5A2.5 2.5 0 0 1 6.5 3H11v16H6.5A2.5 2.5 0 0 0 4 21V5.5Z', 'M20 5.5A2.5 2.5 0 0 0 17.5 3H13v16h4.5A2.5 2.5 0 0 1 20 21V5.5Z'],
       folder: ['M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z'],
       arrow: ['M7 17 17 7', 'M8 7h9v9'],
@@ -98,7 +100,10 @@
       section.append(link)
     }
     section.append(el('div', 'ecs-sidebar-divider'))
-    for (const [name, path, iconName] of [['文章', '/posts', 'book'], ['网盘', '/drive', 'folder']]) {
+    for (const [name, path, iconName] of [
+      ['文章', '/posts', 'book'], ['网盘', '/drive', 'folder'],
+      ['应用中心', '/apps', 'grid'], ['个人资料', '/profile', 'user'],
+    ]) {
       const link = el('a', 'gh-sidebar-item ecs-sidebar-link ecs-sidebar-core-link')
       link.href = path
       link.dataset.ecsInternal = path
@@ -310,6 +315,7 @@
     const securityCopy = el('div')
     securityCopy.append(el('strong', '', 'HTTPS 已启用'), el('small', '', '120.24.223.65 · 443'))
     security.append(securityCopy)
+    heroCopy.append(internalLink('前往应用中心 →', '/apps', 'ecs-text-link'))
     hero.append(heroCopy, security)
     dashboard.append(hero)
     if (state.services.length) dashboard.append(renderServices())

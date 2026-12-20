@@ -36,6 +36,7 @@ const sections: { title: string; requireAuth?: boolean; items: SidebarItem[] }[]
     items: [
       { path: '/posts', label: '文章', icon: 'book' },
       { path: '/drive', label: '网盘', icon: 'folder' },
+      { path: '/apps', label: '应用中心', icon: 'grid' },
       { path: '/features', label: '关于', icon: 'compass' },
       { path: '/games', label: '游戏', icon: 'gamepad' },
       { path: '/pets', label: '宠物', icon: 'paw' },

@@ -33,12 +33,15 @@ async function cli(...args: string[]) {
 }
 try {
   const base = url + '/api/updates/'
+  const catalog = async () => (await (await fetch(base + 'catalog')).json()).apps
+  assert.deepEqual(await catalog(), [])
   assert.equal((await fetch(base + 'register', { method: 'POST' })).status, 403)
   const keyPath = join(dir, 'key.json')
   const registered = await cli('register', 'demo', 'Demo', '--output', keyPath)
   const { publishKey } = JSON.parse(await readFile(keyPath, 'utf8'))
   assert(!JSON.stringify(registered).includes(publishKey))
   assert.equal((await cli('check', 'demo')).latest, null)
+  assert.deepEqual(await catalog(), [])
   const file = join(dir, '安装包.exe')
   const log = join(dir, 'notes.md')
   const bytes = Buffer.alloc(250000, 123)
@@ -82,10 +85,15 @@ try {
   assert.equal((await fetch(path, { method: 'POST', body: form })).status, 403)
   const created = await fetch(path, { method: 'POST', body: form, headers: admin })
   assert.equal(created.status, 201)
+  const [app] = await catalog()
+  assert.equal(app.version, '2.0.0')
+  assert.equal(app.name, 'Demo')
+  assert.equal(app.hash, undefined)
   const download = url + (await created.json()).downloadUrl
   assert.equal((await fetch(path, { method: 'DELETE' })).status, 403)
   assert.equal((await fetch(path, { method: 'DELETE', headers: admin })).status, 200)
   assert.equal((await fetch(download)).status, 404)
+  assert.equal((await catalog())[0].version, '1.11.0')
   assert.equal((await cli('check', 'demo')).latest.version, '1.11.0')
   assert.equal((await fetch(path, { method: 'POST', body: form, headers: admin })).status, 409)
   const history = await (await fetch(manage + '/history', { headers: admin })).json()

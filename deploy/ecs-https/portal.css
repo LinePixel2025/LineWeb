@@ -22,8 +22,15 @@ html.ecs-clean .gh-layout-root:not(.gh-layout-root--admin) .gh-sidebar-nav[data-
   display: none !important;
 }
 
-html.ecs-clean .gh-home[data-ecs-home="true"] > :not(.ecs-home-dashboard) {
+html.ecs-clean .gh-home[data-ecs-home="true"] > :not(.ecs-home-dashboard, .gh-home-body),
+html.ecs-clean .gh-home[data-ecs-home="true"] > .gh-home-body > :not(.gh-home-main),
+html.ecs-clean .gh-home[data-ecs-home="true"] > .gh-home-body > .gh-home-main > :not(.dh-card) {
   display: none !important;
+}
+
+html.ecs-clean .gh-home[data-ecs-home="true"] > .gh-home-body,
+html.ecs-clean .gh-home[data-ecs-home="true"] > .gh-home-body > .gh-home-main {
+  display: contents;
 }
 
 .ecs-sidebar-section {
@@ -100,6 +107,7 @@ html.ecs-clean .gh-home[data-ecs-home="true"] > :not(.ecs-home-dashboard) {
 [data-theme="dark"] .ecs-accent-rose { --ecs-color: #ff91b4; --ecs-soft: rgba(255, 145, 180, 0.15); }
 
 .ecs-home-dashboard {
+  order: -1;
   display: flex;
   flex-direction: column;
   gap: var(--gh-space-5, 24px);
