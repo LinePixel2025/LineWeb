@@ -4,10 +4,23 @@
   "private": true,
   "description": "LineWeb 开发者工具（OIDC、OAuth、应用更新托管）",
   "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "bin": {
+    "lineweb": "bin/lineweb.mjs"
+  },
+  "files": [
+    "bin",
+    "dist/cli.cjs",
+    "README.md"
+  ],
   "scripts": {
     "dev": "tsx src/index.ts",
     "typecheck": "tsc --noEmit",
-    "build": "node scripts/build.mjs"
+    "build": "node scripts/build.mjs",
+    "build:bundle": "node scripts/build.mjs --bundle",
+    "install:local": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install.ps1"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
@@ -15,8 +28,5 @@
     "esbuild": "^0.25.0",
     "tsx": "^4.19.0",
     "typescript": "^5.6.0"
-  },
-  "dependencies": {
-    "iconv-lite": "^0.7.3"
   }
 }

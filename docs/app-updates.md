@@ -8,15 +8,15 @@
 
 ```powershell
 $env:LINEWEB_URL = 'https://120.24.223.65'
-.\LineWebCLI.exe release register demo-win-x64 "示例应用" --output .\demo.publish.json
+lineweb release register demo-win-x64 "示例应用" --output .\demo.publish.json
 ```
 
 CLI 3.0 将 `publishKey` 保存到指定的新文件，终端仅返回元数据。请在受保护的目录运行，发布时通过 `--key-file` 读取，或在 CI 中设置 `LINEWEB_PUBLISH_KEY`。安装包不得为空，最大 1 GiB，文件名建议仅用中英文字母、数字、点、下划线和短横线。日志用非空 UTF-8 文本，小于 64 KiB。
 
 ```powershell
-.\LineWebCLI.exe release publish demo-win-x64 1.2.0 .\Setup.exe .\CHANGELOG.md --key-file .\demo.publish.json
-.\LineWebCLI.exe release check demo-win-x64 1.1.0
-.\LineWebCLI.exe release logs demo-win-x64
+lineweb release publish demo-win-x64 1.2.0 .\Setup.exe .\CHANGELOG.md --key-file .\demo.publish.json
+lineweb release check demo-win-x64 1.1.0
+lineweb release logs demo-win-x64
 ```
 
 版本为严格递增的三段十进制数，每段最多 9 位，无前导零。已发布版本不可覆盖。发布超时后先查最新版本和 SHA-256，再决定是否重试。

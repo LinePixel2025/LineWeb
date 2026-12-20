@@ -17,7 +17,7 @@
 
 ## 概述
 
-个人网站/CMS 单体仓库，Apple 风格（macOS/iOS 视觉语言）的纯 CSS 前端设计系统（`.gh-*` 为历史命名空间，取值已切换为 Apple 体系）。React 19 SPA 前端，Express 4 REST API 后端，Python 3 WebSocket 文件存储节点，以及打包为 exe 的 LineWeb CLI 本地管理工具。SQLite 仅用于本地开发，生产为 PostgreSQL 16。功能：文章/评论、动态页面构建器、网盘、计算器、屏幕时间追踪（数字健康卡片，含电脑使用热力图）、AI 助手、**DeepSeek 对话（站内统一代理的多会话 AI 聊天：SSE 流式回复、图片/拍照提问、联网搜索支持 DeepSeek 官方搜索 / 博查 / Tavily、每用户每日提问上限由管理员设置，与首页 AI 助手配置相互独立）**、头像裁剪上传、用户名登录、**私信（2026-10-31 起完全自建：好友/群聊、图片与表情、引用回复、合并/逐条转发聊天记录、5 分钟撤回、已读回执、@、拍一拍、群公告、置顶与备注，全部落 Prisma 无外部依赖，WS/长轮询双通道；原 neko XMPP 接入与全员大厅已移除）**、**游戏大厅（2048、斗地主、贪吃蛇、扫雷、跳一跳、我的世界、五子棋、骗子酒馆、UNO、中国象棋、霓虹跑酷（3D 三车道），均支持对应单机 / 好友联机与无 WebSocket 轮询降级）**、**宠物（2026-10-31 起新增：花积分召唤一只 2D 小宠物——猫/狗/鸟，喂食洗澡玩耍、攒钱换装升级解锁更多动作，冷落太久会离家出走）**、**小说阅读器（2026-11-01 起新增：上传 EPUB/TXT 在线阅读——EPUB 用 vendored foliate-js 渲染、TXT 前端编码检测+正则分章，书架与 CFI/章节进度多端同步，文件计入网盘配额）**、**网易云音乐（2026-11-01 起新增：@neteasecloudmusicapienhanced/api 库挂载进 Express 进程、解灰显式关闭，每用户扫码绑定个人账号 cookie 仅存服务端，搜索/每日推荐/排行榜/歌词/播放，音频默认直连网易 CDN、直连失败自动经 `/api/music/stream` 服务器中转，封面同理走 `/api/music/image`）**、PWA。**部署：阿里云 ECS（Ubuntu，公网 IP `120.24.223.65`）上用 1Panel + Docker Compose 部署：Express :3001 容器 + PostgreSQL 16 容器，公网入口为 IP 直连 `http://120.24.223.65:8780`（宿主 8780 → 容器 3001；2026-10-31 起 Cloudflare Tunnel 已整体移除、不再使用任何域名，纯 HTTP 无 HTTPS）；存储节点运行在外部机器（容器日志实测自 `58.253.109.135` 直连接入），主动外连服务端；本地 Windows 全栈仍为开发/备用方案。**
+个人网站/CMS 单体仓库，Apple 风格（macOS/iOS 视觉语言）的纯 CSS 前端设计系统（`.gh-*` 为历史命名空间，取值已切换为 Apple 体系）。React 19 SPA 前端，Express 4 REST API 后端，Python 3 WebSocket 文件存储节点，以及打包为 exe 的 LineWeb Dev CLI 开发者工具（OIDC 登录应用 / OAuth 业务授权 / 应用更新托管）。SQLite 仅用于本地开发，生产为 PostgreSQL 16。功能：文章/评论、动态页面构建器、网盘、计算器、屏幕时间追踪（数字健康卡片，含电脑使用热力图）、AI 助手、**DeepSeek 对话（站内统一代理的多会话 AI 聊天：SSE 流式回复、图片/拍照提问、联网搜索支持 DeepSeek 官方搜索 / 博查 / Tavily、每用户每日提问上限由管理员设置，与首页 AI 助手配置相互独立）**、头像裁剪上传、用户名登录、**私信（2026-10-31 起完全自建：好友/群聊、图片与表情、引用回复、合并/逐条转发聊天记录、5 分钟撤回、已读回执、@、拍一拍、群公告、置顶与备注，全部落 Prisma 无外部依赖，WS/长轮询双通道；原 neko XMPP 接入与全员大厅已移除）**、**游戏大厅（2048、斗地主、贪吃蛇、扫雷、跳一跳、我的世界、五子棋、骗子酒馆、UNO、中国象棋、霓虹跑酷（3D 三车道），均支持对应单机 / 好友联机与无 WebSocket 轮询降级）**、**宠物（2026-10-31 起新增：花积分召唤一只 2D 小宠物——猫/狗/鸟，喂食洗澡玩耍、攒钱换装升级解锁更多动作，冷落太久会离家出走）**、**小说阅读器（2026-11-01 起新增：上传 EPUB/TXT 在线阅读——EPUB 用 vendored foliate-js 渲染、TXT 前端编码检测+正则分章，书架与 CFI/章节进度多端同步，文件计入网盘配额）**、**网易云音乐（2026-11-01 起新增：@neteasecloudmusicapienhanced/api 库挂载进 Express 进程、解灰显式关闭，每用户扫码绑定个人账号 cookie 仅存服务端，搜索/每日推荐/排行榜/歌词/播放，音频默认直连网易 CDN、直连失败自动经 `/api/music/stream` 服务器中转，封面同理走 `/api/music/image`）**、PWA。**部署：阿里云 ECS（Ubuntu，公网 IP `120.24.223.65`）上用 1Panel + Docker Compose 部署：Express :3001 容器 + PostgreSQL 16 容器，公网入口为 IP 直连 `http://120.24.223.65:8780`（宿主 8780 → 容器 3001；2026-10-31 起 Cloudflare Tunnel 已整体移除、不再使用任何域名，纯 HTTP 无 HTTPS）；存储节点运行在外部机器（容器日志实测自 `58.253.109.135` 直连接入），主动外连服务端；本地 Windows 全栈仍为开发/备用方案。**
 
 ## 目录结构
 
@@ -26,7 +26,7 @@ lineweb/
 ├── client/           # React 19 + Vite 6 SPA → 开发端口 5173，生产从 dist/ 提供
 ├── server/           # Express 4 + Prisma 6 API → 端口 3001，tsx 运行时，.js 导入后缀
 ├── storage-node/     # Python 3 WebSocket 文件存储客户端（10 个命令）→ D:/LineWebDrive，仅本地
-├── cli/              # LineWeb CLI 本地管理工具（TS + esbuild + pkg → LineWebCLI.exe，v2.1.0）
+├── cli/              # LineWeb Dev CLI 开发者工具（TS + esbuild + pkg → LineWebCLI.exe，v3.0.0）
 ├── scripts/          # 14 个运维脚本（部署、开发启动/停止、webhook、截图、屏幕时间推送）
 ├── deploy/ecs-https/ # Caddy HTTPS 子路径、LineWeb 首页覆盖层、服务目录、一键部署脚本
 ├── docs/ecs-https/   # 当前 ECS 拓扑、逐服务迁移指南、新服务接入文档
@@ -57,7 +57,7 @@ lineweb/
 | `client/` | ✅ | 路由、Context、网盘模块、数据获取、测试、反模式 |
 | `server/` | ✅ | 中间件链、路由、服务、认证流程、反模式 |
 | `storage-node/` | ✅ | WebSocket 协议、10 个命令、安全、配置 |
-| `cli/` | ❌（有 `cli/README.md`） | setup/start/stop/restart/status/update/logs/token 命令、autoupdate（S4U）、pkg 构建 |
+| `cli/` | ❌（有 `cli/README.md`） | auth/oidc/oauth/release 命令组、`--json` 自动化、pkg 构建 |
 
 > 注意：子项目 AGENTS.md 部分内容已过期（如 server 仍提 bing.ts、client 仍提 WallpaperContext），以本文件为准。
 
@@ -91,7 +91,7 @@ lineweb/
 | 全文搜索 | `server/src/services/ftsSearch.ts` | SQLite FTS5 全文索引，启动时 `ensureFTSTable` |
 | React Query 层 | `client/src/hooks/useQueries.ts` + `lib/queryKeys.ts` | 公开页面已使用（staleTime 5min、retry 1、不随窗口聚焦刷新），管理页面仍手写 `useState+useEffect` |
 | 设计系统 | `client/src/styles/`（33 个 CSS 文件，含 `chat.css`、`games.css`、`doudizhu.css`、`snake.css`、`minesweeper.css`、`jump.css`、`minecraft.css`、`gomoku.css`、`liar.css`、`uno.css`、`xiangqi.css`、`parkour.css`、`farm.css`、`pet.css`、`stocks.css`、`reader.css`、`music.css`） | `globals.css` 仅 import 聚合器；`drive.css` 最大（约 2900 行）；聊天样式为 `.gh-chat-*`，游戏为 `.gh-games-*` / `.gh-g2048-*` / `.gh-game-*` / `.gh-ddz-*`（斗地主）/ `.gh-snake-*` / `.gh-ms-*`（扫雷）/ `.gh-jump-*` / `.gh-mc-*`（我的世界）/ `.gh-gmk-*`（五子棋）/ `.gh-liar-*` / `.gh-uno-*` / `.gh-xq-*` / `.gh-pk-*`（霓虹跑酷）/ `.gh-pet-*`（宠物）/ `.gh-reader-*`（阅读器）/ `.gh-music-*`（音乐）/ `.gh-chat-redpacket-*`（红包，在 `redpacket.css`）；无 Tailwind、无 CSS-in-JS |
-| 本地管理 CLI | `cli/src/`（commands/autoupdate/processes/ui） | `setup` 新机器一键安装、`start` 默认生产模式、`update` GitHub 拉取（镜像降级）、`token` 查询存储节点 Key、`autoupdate` S4U 计划任务无人值守更新；构建 `npm run build:cli` → `cli/dist/LineWebCLI.exe` |
+| 开发者 CLI | `cli/src/`（index/commandsDev/developer/devApi/release） | `auth` 登录凭据、`oidc` 登录应用、`oauth` 业务授权、`release` 应用更新托管，全部支持 `--json`；本地运维命令已移除；构建 `npm run build:cli` → `cli/dist/LineWebCLI.exe` |
 | PWA | `client/index.html` + `client/public/manifest.json` | theme-color、apple-touch-icon、manifest 已配置 |
 | 环境配置 | `server/.env`（本地）/ `/opt/lineweb/.env`（生产） | 本地：`NODE_ENV`、`PORT=3001`、`JWT_SECRET`、`DATABASE_URL`（`file:./lineweb.db`）、`STORAGE_NODE_TOKEN`、`CORS_ORIGIN`、`MAX_FILE_SIZE_MB`；**生产 `.env` 在服务器 `/opt/lineweb/.env`，`DATABASE_URL` 指向 `lineweb-postgres:5432`**，另有 `JWT_SECRET`、`STORAGE_NODE_TOKEN`、`MAX_FILE_SIZE_MB` 等（凭据副本在服务器 `/root/lineweb-secrets.txt`，不进仓库）；缺 `JWT_SECRET`/`STORAGE_NODE_TOKEN` 会直接启动失败。本地与生产 `.env` 各自独立，`.env.docker` 为容器部署模板 |
 | 内网穿透 | 无（已移除） | **2026-10-31 起 Cloudflare Tunnel 已整体移除**（`cloudflared` systemd 服务、二进制、`/etc/cloudflared` 全部删除；移除原因：隧道入口规则长期指向已废弃的宿主 3001 端口导致域名 502，且用户决定不再维护域名入口）。公网入口唯一为 IP 直连 `http://120.24.223.65:8780`。Cloudflare 控制台侧残留（隧道 `lineweb-ecs` + DNS CNAME）由账号持有人自行删除，不删也不影响服务器 |
@@ -278,6 +278,7 @@ npm run build            # 仅 vite 构建 client（跳过 tsc！类型检查需
 cd client && npm run build   # tsc -b && vite build（含类型检查）
 npm run start            # 构建 client → generate-pg-schema.js → NODE_ENV=production tsx server/src/index.ts
 npm run build:cli        # 构建 cli/dist/LineWebCLI.exe（esbuild + pkg node22 基础二进制，缓存在 ~/.pkg-cache/v3.6）
+npm run install:cli      # 安装为 %LOCALAPPDATA%\LineWeb\bin\lineweb.exe 并写入用户 PATH（cli/scripts/install.ps1，-Uninstall 卸载）
 
 # 数据库
 npm run db:push          # prisma db push（SQLite 开发）
@@ -341,7 +342,7 @@ cd storage-node && python main.py     # 存储节点，config.json 指向 ws://1
 - **域名入口已放弃、Cloudflare Tunnel 已移除（2026-10-31）** — 阿里云大陆节点按 Host 头拦截未备案域名（`403` + `Server: Beaver` + `Non-compliance ICP Filing`），此前靠 Cloudflare Tunnel 规避；因隧道入口规则长期指向已废弃的宿主 3001 端口（域名持续 502）且用户决定不再维护域名，cloudflared 服务/二进制/`/etc/cloudflared` 已全部删除，公网入口收敛为 **IP 直连 `http://120.24.223.65:8780`（纯 HTTP）**。要恢复域名/HTTPS 需先完成 ICP 备案或换非大陆服务器。
 - **storageNode 来源已确认（2026-10-31）** — 生产 `/api/health` 显示 `"storageNode":"connected"`，容器日志 `Storage node connecting from ::ffff:58.253.109.135`：线上节点自外部 IP **直连**（不经任何隧道）。节点规范配置为 `serverUrl=ws://120.24.223.65:8780/ws/storage`，token 用服务器 `/opt/lineweb/.env` 的 `STORAGE_NODE_TOKEN`；仓库 `storage-node/config.json` 仍指向已不可达的 `ws://123.207.8.77:3001`（勿照抄）。
 - **Storage node 是外部进程** — Python 进程运行在本地 Windows 机器上，未容器化。通过 WebSocket 以指数退避重连（最长 60s）方式连接到 `/ws/storage`；认证 5s 超时、心跳 30s。运行期间通过 `SetThreadExecutionState` 阻止系统休眠；文件 I/O 走线程池避免阻塞事件循环。
-- **LineWeb CLI** — `cli/` 子项目打包为单文件 exe，双击即交互式管理本地服务（setup/start/stop/restart/status/update/logs/token）；`start` 默认生产模式；`autoupdate` 通过 Windows S4U 计划任务无人值守拉取更新；构建依赖 pkg 的 node22 基础二进制（缓存于 `~/.pkg-cache/v3.6`，丢失时需通过镜像下载）。
+- **LineWeb CLI** — `cli/` 子项目打包为单文件 exe，以安装形式提供 `lineweb` 命令：`npm run install:cli` 把它装到 `%LOCALAPPDATA%\LineWeb\bin\lineweb.exe` 并写入用户 PATH，任意终端可直接调用；也可 `npm link`（`bin/lineweb.mjs` 优先调 exe、否则用 Node 跑 `dist/cli.cjs`）。提供 login/logout 与 auth/oidc/oauth/release 命令组，支持 `--json` 供自动化调用；本地运维命令（setup/start/stop/update/autoupdate 等）已移除，本地开发改用 `npm run dev` 与 `scripts/`；构建依赖 pkg 的 node22 基础二进制（缓存于 `~/.pkg-cache/v3.6`，丢失时需通过镜像下载）。
 - **中文友好默认配置** — `.npmrc` 设置 npmmirror.com 镜像；文档使用中文。
 - **更新强制覆盖** — CLI `update` 使用 `git reset --hard origin/master` 而非 `git pull`，避免本地改动导致更新冲突；未跟踪文件（`server/.env` 等）不受影响。
 - **Cloudflare Tunnel（当前生产公网入口）** — ECS 上运行 `cloudflared`（systemd 服务，开机自启），公网流量经 Cloudflare 边缘（`https://web.linetech.online`）进入服务器本机 `127.0.0.1:3001`（无需为站点额外开放入站端口）；原生支持 WebSocket（网盘存储隧道、AI 流式响应均可用），实测 `wss://web.linetech.online/ws/storage` 握手 101；本地开发时也可用 `cloudflared tunnel run <name>` 把本机 :3001 临时暴露为公网 HTTPS。

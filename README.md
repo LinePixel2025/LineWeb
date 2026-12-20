@@ -97,15 +97,16 @@ npm run dev:client   # vite 端口 5173
 cd storage-node && python main.py
 ```
 
-### LineWeb CLI（本地管理工具）
+### LineWeb CLI（开发者工具）
 
-`cli/` 子项目提供一键管理本地服务的命令行工具，构建后双击 `LineWebCLI.exe` 即可交互使用：
+`cli/` 子项目提供面向线上站点的开发者命令行工具（OIDC 登录应用、OAuth 业务授权、应用更新托管）。安装后可在任意终端直接输入 `lineweb` 调用，不带参数时进入交互控制台：
 
 ```bash
-npm run build:cli        # 构建 cli/dist/LineWebCLI.exe
+npm run install:cli      # 构建并安装为 %LOCALAPPDATA%\LineWeb\bin\lineweb.exe，同时写入用户 PATH
+npm run build:cli        # 只构建 cli/dist/LineWebCLI.exe
 ```
 
-支持 `setup`（新机器一键安装并启动）、`start` / `stop` / `restart` / `status` / `update`（从 GitHub 拉取最新版本）/ `logs` 等命令，详见 [cli/README.md](cli/README.md)。
+支持 `login` / `logout` / `auth` / `oidc` / `oauth` / `release` 命令，所有命令可加 `--json` 供自动化调用，详见 [cli/README.md](cli/README.md)。已装 Node 的机器也可以用 `npm --prefix cli run build:bundle && cd cli && npm link` 全局注册 `lineweb`。本地服务的启动与停止请用 `npm run dev` 和 `scripts/` 下的运维脚本。
 
 ### 数据库
 
@@ -165,7 +166,7 @@ lineweb/
 │   │   └── lib/         # Prisma 单例、工具函数
 │   └── prisma/          # 数据库 schema、种子数据
 ├── storage-node/        # Python 3 WebSocket 文件存储节点
-├── cli/                 # LineWeb CLI 本地管理工具（打包为 exe）
+├── cli/                 # LineWeb Dev CLI 开发者工具（打包为 exe）
 ├── scripts/             # 运维脚本（14 个）
 ├── deploy/ecs-https/    # 统一 HTTPS 网关、子路径适配、首页服务目录与部署脚本
 ├── docs/                # API 文档、部署指南、设计系统文档
@@ -187,6 +188,7 @@ npm run dev:client       # vite
 # 构建 & 生产
 npm run build            # vite 构建 client → client/dist
 npm run build:cli        # 构建 LineWeb CLI（cli/dist/LineWebCLI.exe）
+npm run install:cli      # 构建并安装 lineweb 命令到用户 PATH
 npm run start            # 遗留入口：构建 client → 生成 PG schema → 本地直跑 tsx；生产部署请用「部署」章节的 docker compose 流程
 
 # 数据库
@@ -410,7 +412,6 @@ npm run dev                                   # 开发：Vite :5173 + Express :3
 npm run build && cd server && NODE_ENV=production npx tsx src/index.ts   # 本地生产模式验证
 python storage-node/main.py                   # 节点指向 ws://localhost:3001/ws/storage
 cloudflared tunnel run <tunnel-name>          # 可选：临时对外暴露本地服务
-LineWebCLI.exe start|stop|status|update       # 本地服务一键管理，详见 cli/README.md
 ```
 
 - 本地与云端是**两套独立环境**：SQLite 数据库与存储节点数据互不相通，切换时注意数据来源。

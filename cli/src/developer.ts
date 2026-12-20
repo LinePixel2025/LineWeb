@@ -1,6 +1,38 @@
-import { CliError, DevApi, credentials, saveNew } from './devApi'
+import { CliError, DevApi, credentials, defaultAuthFile, removeCredential, saveCredential, saveNew } from './devApi'
 import { scopes, fields, modes, type Parsed } from './commandsDev'
+import { ask, askHidden } from './prompt'
 import { uploadOptions } from './release'
+
+async function readPassword() {
+  let password = ''
+  process.stdin.setEncoding('utf8')
+  for await (const chunk of process.stdin) {
+    password += chunk
+    if (password.length > 1024) throw new CliError('密码输入过长')
+  }
+  return password.replace(/\r?\n$/, '')
+}
+
+/** login / logout：把账号令牌持久化到本机默认文件，后续命令自动使用 */
+async function session(api: DevApi, { group, values: v }: Parsed) {
+  if (v['auth-file']) throw new CliError('请改用 --output 指定凭据文件')
+  const path = v.output || defaultAuthFile()
+  if (group === 'logout') return { authFile: path, removed: await removeCredential(path) }
+  if (v['password-stdin'] ? process.stdin.isTTY : !process.stdin.isTTY)
+    throw new CliError(v['password-stdin'] ? '请通过管道输入密码' : '非交互环境请用 --password-stdin 从管道输入密码')
+  const username = v.username?.trim() || await ask('用户名：')
+  const password = v['password-stdin'] ? await readPassword() : await askHidden('密码：')
+  if (!username || !password) throw new CliError('用户名和密码不能为空')
+  const data = await saveCredential(path, async () => {
+    const res = await api.call('/api/auth/login', 'POST', { identifier: username, password }, false)
+    if (!res.token || !res.user?.username) throw new CliError('登录响应无效', 4)
+    return { server: api.server, username: res.user.username, token: res.token }
+  })
+  const result: Record<string, unknown> = { server: api.server, username: data.username, authFile: path }
+  if (process.env.LINEWEB_ADMIN_TOKEN || process.env.LINEWEB_TOKEN)
+    result.note = '已设置 LINEWEB_TOKEN，命令仍优先使用环境变量'
+  return result
+}
 
 async function account(api: DevApi, { action, values: v }: Parsed) {
   if (action === 'whoami') {
@@ -9,13 +41,7 @@ async function account(api: DevApi, { action, values: v }: Parsed) {
   }
   if (!v.username || !v['password-stdin'] || process.stdin.isTTY || !v.output)
     throw new CliError('使用 --username 用户名 --password-stdin --output 文件，从管道输入密码')
-  let password = ''
-  process.stdin.setEncoding('utf8')
-  for await (const chunk of process.stdin) {
-    password += chunk
-    if (password.length > 1024) throw new CliError('密码输入过长')
-  }
-  password = password.replace(/\r?\n$/, '')
+  const password = await readPassword()
   if (!password) throw new CliError('密码不能为空')
   const { username } = await saveNew(v.output, async () => {
     const data = await api.call('/api/auth/login', 'POST', { identifier: v.username, password }, false)
@@ -130,6 +156,7 @@ async function releases(api: DevApi, { action, params: [id, value, file, log], v
 }
 
 export function execute(api: DevApi, cmd: Parsed) {
+  if (cmd.group === 'login' || cmd.group === 'logout') return session(api, cmd)
   if (cmd.group === 'auth') return account(api, cmd)
   if (cmd.group === 'release') return releases(api, cmd)
   return clients(api, cmd)
