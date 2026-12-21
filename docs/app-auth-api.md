@@ -74,13 +74,13 @@
 node -e "const c=require('crypto');const v=c.randomBytes(32).toString('base64url');console.log('verifier='+v);console.log('challenge='+c.createHash('sha256').update(v).digest('base64url'))"
 
 # 2) 让用户在浏览器打开（state 自行生成并保存，用于防 CSRF）
-#    http://localhost:3001/authorize?client_id=<CLIENT_ID>&redirect_uri=<CALLBACK>
+#    http://localhost:5173/authorize?client_id=<CLIENT_ID>&redirect_uri=<CALLBACK>
 #      &scope=health%3Aread%20health%3Awrite&state=<STATE>
 #      &code_challenge=<CHALLENGE>&code_challenge_method=S256
 
 # 3) 用户同意后浏览器跳回：http://localhost:8080/callback?code=<CODE>&state=<STATE>
 #    校验 state 一致后，用授权码换令牌
-curl -X POST http://localhost:3001/api/oauth/token \
+curl -X POST http://localhost:5173/api/oauth/token \
   -H "Content-Type: application/json" \
   -d '{
     "grant_type": "authorization_code",
@@ -94,7 +94,7 @@ curl -X POST http://localhost:3001/api/oauth/token \
 #     "scope": "health:read health:write", "refresh_token": "...", "refresh_expires_in": 2592000 }
 
 # 4) 调用 API
-curl http://localhost:3001/api/health/screen-time \
+curl http://localhost:5173/api/health/screen-time \
   -H "Authorization: Bearer <ACCESS_TOKEN>"
 ```
 
@@ -248,7 +248,7 @@ POST /api/oauth/token
 拿到 `access_token` 后，与账号登录令牌的用法完全相同：
 
 ```bash
-curl http://localhost:3001/api/health/screen-time \
+curl http://localhost:5173/api/health/screen-time \
   -H "Authorization: Bearer <ACCESS_TOKEN>"
 ```
 
@@ -260,7 +260,8 @@ curl http://localhost:3001/api/health/screen-time \
 |---|---|---|
 | GET | `/api/auth/me` | `profile:read` |
 | GET | `/api/auth/avatar`、`/api/auth/avatar/:userId` | `profile:read` |
-| GET | `/api/comments` | `content:read` |
+| GET | `/api/posts`、`/api/posts/:slug`、`/api/pages/featured`、`/api/pages/slug/:slug` | `content:read` |
+| GET | `/api/comments`、`/api/comments/post/:id` | `content:read` |
 | GET | `/api/posts/admin/all`、`/api/posts/admin/:id` | `content:write`（仅返回 / 操作该账号自己的文章） |
 | GET | `/api/comments/admin/posts`、`/api/comments/admin/post/:postId` | `comment:moderate` |
 | GET | `/api/health/screen-time`、`/api/health/screen-time/range` | `health:read` |
@@ -268,7 +269,7 @@ curl http://localhost:3001/api/health/screen-time \
 | GET | `/api/drive/files`、`/api/drive/files/:id`、`/api/drive/search`、`/api/drive/fts-search` | `drive:read` |
 | GET | `/api/drive/files/:id/download`、`/api/drive/download/:id` | `drive:read` |
 | POST | `/api/posts` | `content:write` |
-| POST | `/api/ai/write/summary`、`/ai/write/polish`、`/ai/write/titles`、`/ai/write/draft` | `content:write` |
+| POST | `/api/ai/write/summary`、`/api/ai/write/polish`、`/api/ai/write/titles`、`/api/ai/write/draft` | `content:write` |
 | POST | `/api/comments` | `comment:write` |
 | POST | `/api/health/push` | `health:write` |
 | POST | `/api/drive/folders`、`/api/drive/files`、`/api/drive/upload` | `drive:write` |
@@ -280,9 +281,9 @@ curl http://localhost:3001/api/health/screen-time \
 | DELETE | `/api/comments/:id` | `comment:moderate` |
 | DELETE | `/api/drive/files/:id` | `drive:write` |
 
-**永远无法访问**（无论申请什么 scope）：`/api/users/*`、`/api/devices`、`/api/stats`、`/api/ai/config`、`/api/pages/*`（页面管理 = `content:manage`，目前仅管理员）、`/api/chat/*`、`/api/drive/sync`、`/api/drive/resolve-path`、`/api/drive/download-ticket/*`、`/api/drive/favorites/*`、`/api/oauth/*`、`/api/auth/profile`、`/api/auth/settings`、`/api/auth/logout`、`POST|DELETE /api/auth/avatar`、`GET /api`。
+**永远无法访问**（无论申请什么 scope）：`/api/users/*`、`/api/devices`、`/api/stats`、`/api/ai/config`、页面管理写接口（页面管理 = `content:manage`，目前仅管理员）、`/api/chat/*`、`/api/drive/sync`、`/api/drive/resolve-path`、`/api/drive/download-ticket/*`、`/api/drive/favorites/*`、`/api/oauth/*`、`/api/auth/profile`、`/api/auth/settings`、`/api/auth/logout`、`POST|DELETE /api/auth/avatar`、`GET /api`。
 
-> **2026-10 变更（breaking）**：`content:write` scope 的语义收窄为「管理自己的文章」。`/api/pages*` 端点已从应用白名单移除（页面管理改为管理员专属的 `content:manage` 能力，无法通过任何应用 scope 获得）。此前已授权、依赖应用管理页面的集成需要改由管理员账号直接操作，或等待后续新增页面 scope。
+> **2026-10 变更（breaking）**：`content:write` scope 的语义收窄为「管理自己的文章」。页面管理写端点已从应用白名单移除（页面管理改为管理员专属的 `content:manage` 能力，无法通过任何应用 scope 获得）。此前已授权、依赖应用管理页面的集成需要改由管理员账号直接操作，或等待后续新增页面 scope。
 
 > 设计取舍：应用不能改用户账号、不能把用户登出、不能给自己提权，也不能访问其他用户的数据。
 
@@ -290,7 +291,7 @@ curl http://localhost:3001/api/health/screen-time \
 
 - 网盘 scope 只覆盖**该用户自己上传的文件**；应用令牌不具备 `drive:all`，因此看不到、也操作不了他人的文件。
 - 屏幕时间 scope 只覆盖**该用户本人**的数据。
-- 公开内容（已发布文章、页面、评论）本身无需认证即可读取，`content:read` 主要方便应用在统一入口下调用。
+- 读取已发布文章、页面和评论时申请 `content:read`。
 
 ### 6.3 权限变更即时生效
 
@@ -519,7 +520,7 @@ const params = new URLSearchParams({
   code_challenge: codeChallenge,
   code_challenge_method: 'S256',
 })
-window.location.href = `http://localhost:3001/authorize?${params}`
+window.location.href = `http://localhost:5173/authorize?${params}`
 ```
 
 ### 12.2 回调处理与换令牌（Node.js）
@@ -527,7 +528,7 @@ window.location.href = `http://localhost:3001/authorize?${params}`
 ```js
 import crypto from 'node:crypto'
 
-const BASE = 'http://localhost:3001'
+const BASE = 'http://localhost:5173'
 const CLIENT_ID = process.env.LINEWEB_CLIENT_ID
 const CLIENT_SECRET = process.env.LINEWEB_CLIENT_SECRET   // 公开客户端不需要
 const REDIRECT_URI = 'http://localhost:8080/callback'
@@ -586,7 +587,7 @@ async function refresh(refreshToken) {
 ```python
 import base64, hashlib, json, os, secrets, urllib.parse, urllib.request
 
-BASE = "http://localhost:3001"
+BASE = "http://localhost:5173"
 CLIENT_ID = os.environ["LINEWEB_CLIENT_ID"]
 CLIENT_SECRET = os.environ.get("LINEWEB_CLIENT_SECRET")  # 公开客户端可不设
 REDIRECT_URI = "http://localhost:8080/callback"
@@ -611,7 +612,7 @@ def authorize_url(scopes):
         "code_challenge_method": "S256",
     }
     # 应用需自行保存 verifier 与 state
-    return verifier, "http://localhost:3001/authorize?" + urllib.parse.urlencode(params)
+    return verifier, "http://localhost:5173/authorize?" + urllib.parse.urlencode(params)
 
 
 def post_form(path, payload):
@@ -695,7 +696,7 @@ async function pushScreenTime(accessToken, { totalSeconds, date }) {
 
 ```bash
 # 用实际值替换变量
-BASE=http://localhost:3001
+BASE=http://localhost:5173
 CLIENT_ID=lw_xxxxxxxx
 CLIENT_SECRET=lws_xxxxxxxx
 VERIFIER=<第 4.1 步生成>

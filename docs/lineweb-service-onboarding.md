@@ -20,13 +20,13 @@
 | 参数 | 本地联调 | ECS 示例 |
 | --- | --- | --- |
 | 新项目浏览器入口 | `http://localhost:4100/example/` | `https://120.24.223.65/example/` |
-| 新项目回源地址 | `http://127.0.0.1:18800` | `http://127.0.0.1:18800` |
+| 新项目回源地址 | `http://127.0.0.1:18842` | `http://127.0.0.1:18842` |
 | 应用公开路径前缀 | `/example` | `/example` |
 | LineWeb 站点来源 | `http://localhost:5173` | `https://120.24.223.65` |
 | OIDC 签发方 `OIDC_ISSUER` | `http://localhost:5173/oidc` | `https://120.24.223.65/oidc` |
 | OIDC 回调 `OIDC_CALLBACK` | `http://localhost:4100/example/auth/lineweb/callback` | `https://120.24.223.65/example/auth/lineweb/callback` |
 
-示例中的服务名、`/example/` 和 `18800` 均可替换。一级路径使用小写字母、数字和短横线。与网关维护者核对已同步的线上规则和服务目录，避开既有服务 `/center/`、`/classmessage/`、`/zhiyou/`、`/mcsm/`、`/frp/`、`/servermaster/`、`/panel/`，以及 `/api/`、`/ws/`、`/assets/`、`/admin/`、`/ecs-portal/`、`/oidc/`、`/sso`、`/authorize`、`/oauth/` 等平台路径。后端可从 `18800`–`18899` 选一个实际空闲的端口。旧端口 `8700/8780/8787/8788/18080` 已用于 HTTPS 跳转。
+示例中的服务名、`/example/` 和 `18842` 均可替换。一级路径使用小写字母、数字和短横线。与网关维护者核对已同步的线上规则和服务目录，避开既有服务 `/center/`、`/classmessage/`、`/zhiyou/`、`/mcsm/`、`/frp/`、`/servermaster/`、`/panel/`、`/memoflow/`、`/docs/`，以及 `/api/`、`/ws/`、`/assets/`、`/admin/`、`/ecs-portal/`、`/oidc/`、`/sso`、`/authorize`、`/oauth/` 等平台路径。后端可从 `18842`–`18899` 选一个实际空闲的端口。旧端口 `8700/8780/8787/8788/18080` 已用于 HTTPS 跳转。
 
 ## 3. 让应用支持子路径
 
@@ -40,7 +40,7 @@
 - 生产会话 Cookie 使用独立名称，例如 `example_session`，取 `Path=/example/`、`HttpOnly`、`Secure`、`SameSite=Lax`。该 Path 必须覆盖登录起点和回调，退出也用相同 Path 清除 Cookie。本机 HTTP 联调单独配置 Cookie。 [MDN Set-Cookie](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie)
 - 如果使用 Service Worker，将注册作用域限制在 `/example/`。生产长连接分别使用 `wss://120.24.223.65/example/…` 和 `https://120.24.223.65/example/…`。
 
-原生进程在 ECS 上监听 `127.0.0.1:18800`。容器内进程监听容器接口，宿主机发布端口时绑定回环地址。
+原生进程在 ECS 上监听 `127.0.0.1:18842`。容器内进程监听容器接口，宿主机发布端口时绑定回环地址。
 
 ```yaml
 services:
@@ -48,10 +48,10 @@ services:
     image: example:release
     restart: unless-stopped
     ports:
-      - "127.0.0.1:18800:8000"
+      - "127.0.0.1:18842:8000"
 ```
 
-约定 `GET /health` 返回服务健康状态及最少必要信息。示例可通过 `http://127.0.0.1:18800/health` 检查回源，保留前缀的应用则检查实际挂载的健康路径。
+约定 `GET /health` 返回服务健康状态及最少必要信息。示例可通过 `http://127.0.0.1:18842/health` 检查回源，保留前缀的应用则检查实际挂载的健康路径。
 
 ## 4. 登记 Caddy 路由和门户入口
 
@@ -64,7 +64,7 @@ services:
 ```caddyfile
 redir /example /example/ 308
 handle_path /example/* {
-    reverse_proxy 127.0.0.1:18800
+    reverse_proxy 127.0.0.1:18842
 }
 ```
 
@@ -73,7 +73,7 @@ handle_path /example/* {
 ```caddyfile
 redir /example /example/ 308
 handle /example/* {
-    reverse_proxy 127.0.0.1:18800
+    reverse_proxy 127.0.0.1:18842
 }
 ```
 
@@ -140,7 +140,7 @@ node client/public/oidc-register.mjs register --server https://120.24.223.65 --n
 
 用户名、邮箱和 LineWeb 角色仅用于展示或作为应用明确约定的输入。账户关联使用 `(iss, sub)`，不要按同名、同邮箱自动合并。维护签发方时，若更改 `iss`，先规划关联数据迁移。
 
-ID Token 有效 5 分钟，UserInfo 访问令牌有效 10 分钟，OIDC 流程没有刷新令牌和联动退出。应用自行设置本地会话有效期，退出时销毁本地会话并回到手动登录页。LineWeb 退出、撤销授权或者服务停用不会清除应用已经建立的本地会话，应用按自身管理规则处理会话失效。
+ID Token 有效 5 分钟，UserInfo 访问令牌有效 10 分钟，默认不返回刷新令牌。需要后台续期时追加 `offline_access` 并传 `prompt=consent`，按统一登录指南轮换和撤销凭证。各应用独立退出。应用自行设置本地会话有效期，退出时销毁本地会话并回到手动登录页。LineWeb 退出、撤销授权或者服务停用不会清除应用已经建立的本地会话，应用按自身管理规则处理会话失效。
 
 可复用代码见 [Node.js OIDC 客户端](../server/scripts/oidc-client.mjs) · [账号关联示例](../server/scripts/oidc-accounts.mjs) · [完整登录及回调示例](./oidc-sso.md#4-nodejs-接入示例)
 
@@ -159,7 +159,7 @@ ID Token 有效 5 分钟，UserInfo 访问令牌有效 10 分钟，OIDC 流程�
 
 ### 本地联调
 
-在 LineWeb 工作区按本地启动说明配置 SQLite 和 `server/.env`，初始化数据库后运行 `npm run dev`。浏览器和 OIDC 客户端使用 Vite 的 `http://localhost:5173`，由它代理 `/api/` 与 `/oidc/` 到 `3001)。使用本地管理员登记开发客户端，把第 2 节的开发回调和签发方写入新项目。 [LineWeb 本地运行说明](../README.md)
+在 LineWeb 工作区按本地启动说明配置 SQLite 和 `server/.env`，初始化数据库后运行 `npm run dev`。浏览器和 OIDC 客户端使用 Vite 的 `http://localhost:5173`，由它代理 `/api/` 与 `/oidc/` 到 `3001`。使用本地管理员登记开发客户端，把第 2 节的开发回调和签发方写入新项目。 [LineWeb 本地运行说明](../README.md)
 
 在本地 Caddyfile 中复用第 4 节选定的路由，验证浏览器、代理和应用看到的路径与生产一致。以下是剥离前缀的完整本地配置。
 
@@ -167,7 +167,7 @@ ID Token 有效 5 分钟，UserInfo 访问令牌有效 10 分钟，OIDC 流程�
 http://localhost:4100 {
     redir /example /example/ 308
     handle_path /example/* {
-        reverse_proxy 127.0.0.1:18800
+        reverse_proxy 127.0.0.1:18842
     }
 }
 ```
@@ -202,8 +202,8 @@ powershell -ExecutionPolicy Bypass -File .\deploy\ecs-https\deploy.ps1 -Target s
 
 ```sh
 # On ECS
-ss -lntp 'sport = :18800'
-curl -fsS http://127.0.0.1:18800/health
+ss -lntp 'sport = :18842'
+curl -fsS http://127.0.0.1:18842/health
 
 # Public entry points
 curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' https://120.24.223.65/example

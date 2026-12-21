@@ -17,6 +17,11 @@ for file in assets.py portal.js portal.json portal.css routes.caddy sites.caddy;
     install -m 0640 -o root -g frp-panel "$source_dir/$file" "$gateway/ecs-https/$file"
 done
 
+install -d -m 0750 -o root -g frp-panel "$gateway/ecs-https/manual"
+for file in index.html llms.txt llms-full.txt; do
+    install -m 0640 -o root -g frp-panel "$source_dir/$file" "$gateway/ecs-https/manual/$file"
+done
+
 candidate=$(mktemp "$gateway/Caddyfile.candidate.XXXXXXXX")
 python3 - "$gateway/Caddyfile" "$candidate" <<'PY'
 from pathlib import Path

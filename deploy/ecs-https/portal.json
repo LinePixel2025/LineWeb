@@ -9,6 +9,15 @@
     "sidebar": false
   },
   {
+    "name": "服务接入文档",
+    "path": "/docs/",
+    "icon": "文",
+    "accent": "indigo",
+    "group": "站点与工具",
+    "description": "网关、统一登录、API 授权与应用更新",
+    "sidebar": true
+  },
+  {
     "name": "知游",
     "path": "/zhiyou/",
     "icon": "知",

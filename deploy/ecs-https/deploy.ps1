@@ -13,6 +13,10 @@ if ($AllowCoreChanges) {
     & (Join-Path $PSScriptRoot "sync-gateway-core.ps1") -Target $Target -CheckOnly
 }
 
+$manual = Join-Path $PSScriptRoot "manual"
+node (Join-Path $PSScriptRoot "build-manual.mjs")
+if ($LASTEXITCODE -ne 0) { throw "Manual build failed." }
+
 $files = @(
     "assets.py",
     "portal.js",
@@ -28,6 +32,9 @@ ssh $Target "install -d -m 0700 /root/lineweb-https-release"
 if ($LASTEXITCODE -ne 0) {
     throw "Unable to prepare the ECS staging directory."
 }
+
+scp "$manual/index.html" "$manual/llms.txt" "$manual/llms-full.txt" "${Target}:/root/lineweb-https-release/"
+if ($LASTEXITCODE -ne 0) { throw "Manual upload failed." }
 
 foreach ($file in $files) {
     $source = Join-Path $PSScriptRoot $file
