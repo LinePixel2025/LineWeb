@@ -71,14 +71,28 @@ tar -xzf "$stage/client.tar.gz" -C "$build/client-dist"
 printf '%s  %s\n' "$index" "$build/client-dist/index.html" | sha256sum -c -
 limits=(--rm --memory=288m --memory-swap=480m --cpus=0.75 --pids-limit=96)
 guard
-docker run "${limits[@]}" -v "$build/server:/app/server" -w /app/server \
-    -e NODE_OPTIONS=--max-old-space-size=180 -e PRISMA_SKIP_POSTINSTALL_GENERATE=true "$base" sh -ec '
+# Only reuse immutable production dependencies with identical inputs and base layers.
+same_base() {
+    docker image inspect --format '{{json .RootFS.Layers}}' "$base" "$old" |
+        python3 -c 'import json,sys; base,old=map(json.loads,sys.stdin);sys.exit(not base or base!=old[:len(base)])'
+}
+if same_base && docker run "${limits[@]}" --network none --entrypoint sh \
+    -v "$build/server:/candidate:ro" "$old" -ec '
+    for f in package.json package-lock.json .npmrc; do cmp "$f" "/candidate/$f" || exit 1; done
+    test -x node_modules/.bin/prisma && test -x node_modules/.bin/tsx'; then
+    echo "Reusing dependencies from verified production image $old"
+    docker run "${limits[@]}" --network none --entrypoint sh \
+        -v "$build/server:/candidate" "$old" -ec 'cp -a node_modules /candidate/'
+else
+    docker run "${limits[@]}" -v "$build/server:/app/server" -w /app/server \
+        -e NODE_OPTIONS=--max-old-space-size=180 -e PRISMA_SKIP_POSTINSTALL_GENERATE=true "$base" sh -ec '
     npm ci --omit=dev --no-audit --no-fund --maxsockets=4 --fetch-retries=1 --fetch-timeout=60000
     cp node_modules/@prisma/engines/libquery_engine-linux-musl-*.so.node node_modules/prisma/
-    sed "s/provider = \"sqlite\"/provider = \"postgresql\"/" prisma/schema.prisma > prisma/schema.pg.prisma
     '
+fi
 guard
 docker run "${limits[@]}" --network none -v "$build/server:/app/server" -w /app/server "$base" sh -ec '
+    sed "s/provider = \"sqlite\"/provider = \"postgresql\"/" prisma/schema.prisma > prisma/schema.pg.prisma
     node_modules/.bin/prisma generate --schema=prisma/schema.pg.prisma
     node -e "require(\"sharp\");require(\"@prisma/client\")"
     '

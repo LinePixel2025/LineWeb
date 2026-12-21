@@ -23,6 +23,8 @@ powershell -ExecutionPolicy Bypass -File .\scripts\deploy-low-memory.ps1 -Deploy
 
 ## 内存保护与失败处理
 
+当 Node 基础镜像层、服务端 `package.json`、`package-lock.json` 和 `.npmrc` 完全一致且工具齐全时，脚本从当前生产镜像离线复制依赖，再重新生成 Prisma 客户端。其他情况仍执行 `npm ci`。下载超时会在切换前退出，旧服务继续运行。
+
 每个关键阶段检查可用内存和空闲 Swap 均至少 512 MiB，且 `/proc/pressure/memory` 中 `full avg10` 低于 2%。检测到新的内核 OOM 事件也会停止。这是阶段性检查，不保证捕获阶段内所有峰值。远端暂存分区需要至少 3 GiB 可用空间。
 
 切换前失败，旧容器继续运行。切换后检查失败，脚本尝试恢复旧镜像及 Compose 并验证回源。部署仓 master 可能已经快进，确认失败原因后可以重试。若主机重启或脚本被强制终止，请根据发布输出中的回滚标签和快照路径，登录 ECS 后执行以下命令。将两个占位符换成本次发布实际输出的值。
