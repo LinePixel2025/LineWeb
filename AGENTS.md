@@ -40,6 +40,9 @@ LineWeb 是个人内容与工具站点：React 19 SPA、Express 4 API、Prisma 6
 
 ## 生产部署
 
+- ECS 应用更新使用 `scripts/deploy-low-memory.ps1`，默认只预检，明确发布时传入 `-Deploy`。详见 [低内存部署与回滚](docs/ecs-https/low-memory.md)。
+- 前端在本地构建，生产机只做限额依赖准备和镜像组装。避免在 ECS 执行 `docker compose up --build`。应用和网关独立发布。
+
 - ECS `120.24.223.65` 由 Caddy 在 `443` 提供统一 HTTPS。
 - LineWeb 入口：`https://120.24.223.65/`。
 - 容器：`lineweb-server-1`（宿主 `127.0.0.1:18780 → 容器 3001`）与 `lineweb-postgres`。

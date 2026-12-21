@@ -102,6 +102,13 @@ cd server && npm run verify:webproxy
 
 ## ECS 生产部署
 
+更新应用请使用 [LineWeb 低内存部署手册](docs/ecs-https/low-memory.md)。在仓库根目录先预检，确认要发布当前提交时再加 `-Deploy`。
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\deploy-low-memory.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\deploy-low-memory.ps1 -Deploy
+```
+
 当前入口为 `https://120.24.223.65/`。Caddy 在 ECS 公网 `443` 终止 HTTPS，LineWeb 容器只映射到 `127.0.0.1:18780`，PostgreSQL 使用独立 Docker 容器和持久化卷。
 
 生产拓扑、端口、逐服务迁移和新路由注册统一见 [ECS HTTPS 文档](docs/ecs-https/README.md)。部署网关前必须执行：

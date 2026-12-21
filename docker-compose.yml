@@ -19,12 +19,12 @@
 #
 # 启动:
 #   1. 在 /opt/lineweb/.env 写入 DATABASE_URL / JWT_SECRET / STORAGE_NODE_TOKEN 等
-#   2. docker compose up -d --build
+#   2. For an existing ECS installation, use scripts/deploy-low-memory.ps1.
 #   3. 验收：curl http://127.0.0.1:3001/api/health（期望 status=ok、db=connected）
 #   4. 公网 443 由 ECS Caddy 提供，不要向公网开放容器 3001/18780
 #
 # 更新部署:
-#   docker compose up -d --build
+#   powershell -ExecutionPolicy Bypass -File .\scripts\deploy-low-memory.ps1 -Deploy
 #
 # 静态资源加速（可选）:
 #   如果宿主机 Nginx 需要直连静态文件，取消注释 volumes 挂载

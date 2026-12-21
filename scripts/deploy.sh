@@ -1,51 +1,133 @@
-#!/bin/bash
-# 阿里云 ECS 部署参考脚本（**待按新环境调整**，逻辑暂未改动）。
-#
-# 生产形态：ECS（Ubuntu）上 1Panel + Docker Compose 跑 Express(:3001) 容器
-#   + PostgreSQL 16 容器（lineweb-postgres），client/dist 打进镜像；
-#   代码目录 /opt/lineweb，公网入口 https://web.linetech.online（Cloudflare Tunnel）。
-#   生产更新命令是 `docker compose up -d --build`（见 README），本脚本不是生产链路。
-#
-# ⚠️ 本脚本有三处与新环境不符，采用前必须调整：
-#   1. 路径：`/www/wwwroot/lineweb` 是旧宝塔路径，应改为 /opt/lineweb。
-#   2. 数据库：`generate-mysql-schema.js` 生成 MySQL schema，
-#      而仓库现行数据库是 SQLite（约定只用 `prisma db push`），应改为
-#      `npx prisma db push`（server/prisma/schema.prisma）。
-#   3. 启动：末尾的 `docker compose up -d --build` 仅在改用容器时适用；
-#      若改为 systemd 直接跑 Node/tsx，则不需要这一步，应改为重启服务单元。
-set -e
+#!/usr/bin/env bash
+# Remote worker for scripts/deploy-low-memory.ps1. Keep this file ASCII for Windows PowerShell.
+set -euo pipefail
+umask 077
+app=/opt/lineweb
+service=lineweb-server-1
+base=node:22-alpine
+origin=http://127.0.0.1:18780
+mode=${1:-check}
+cd "$app"
 
-LOG_FILE="/www/wwwroot/lineweb/deploy.log"   # TODO: 改为 /opt/lineweb/deploy.log
-exec > >(tee -a "$LOG_FILE") 2>&1
-
-echo "========================================"
-echo "[deploy] $(date '+%Y-%m-%d %H:%M:%S')"
-echo "[deploy] 开始自动部署..."
-
-cd /www/wwwroot/lineweb
-
-echo "[deploy] 拉取最新代码..."
-git fetch origin master
-git reset --hard origin/master
-
-echo "[deploy] 安装依赖..."
-npm install
-
-echo "[deploy] 构建前端..."
-npm run build
-
-echo "[deploy] 同步数据库..."
-cd server && node scripts/generate-mysql-schema.js   # TODO: 与 SQLite 约定不符，应改为 npx prisma db push
-
-# seed 仅首次执行（seed.ts 自带去重，不会重复插入）
-npx prisma db seed --schema prisma/schema.mysql.generated.prisma 2>/dev/null || true
-
-rm -f prisma/schema.mysql.generated.prisma
-rm -f prisma.config.ts
-cd ..
-
-echo "[deploy] 重新构建并启动 Docker 容器..."
-# TODO: 仅当 ECS 采用容器方式时保留；若 systemd 直接跑 Node/tsx 则改为重启服务单元，不需要此步
-docker compose up -d --build
-
-echo "[deploy] 部署完成"
+fail() { echo "$*" >&2; exit 1; }
+guard() {
+    local available swap pressure
+    available=$(awk '/^MemAvailable:/ {print int($2/1024)}' /proc/meminfo)
+    swap=$(awk '/^SwapFree:/ {print int($2/1024)}' /proc/meminfo)
+    pressure=$(awk '/^full / {split($2,a,"=");print a[2]}' /proc/pressure/memory)
+    echo "Available: ${available} MiB; swap free: ${swap} MiB; PSI full avg10: $pressure%"
+    (( available >= 512 && swap >= 512 )) || fail "Insufficient headroom"
+    awk -v p="$pressure" 'BEGIN {exit !(p != "" && p < 2)}' || fail "Memory pressure too high"
+    [[ $(awk '/^oom_kill / {print $2}' /proc/vmstat) == "$oom" ]] || fail "New OOM event"
+}
+health() {
+    curl -fsS --max-time 8 "$1/api/health" |
+        python3 -c 'import json,sys; h=json.load(sys.stdin);sys.exit(h.get("status")!="ok" or h.get("db")!="connected")'
+}
+up() {
+    docker compose --project-directory "$app" -p lineweb -f "$1" up -d --no-build --no-deps --pull never --wait --wait-timeout 100 server
+}
+oom=$(awk '/^oom_kill / {print $2}' /proc/vmstat)
+exec 9<"$app"
+flock -n 9 || fail "Another LineWeb release is running"
+guard
+systemctl is-active --quiet earlyoom || fail "earlyoom inactive"
+git diff --quiet HEAD || fail "Production checkout has tracked changes"
+docker image inspect "$base" >/dev/null
+docker compose config -q
+[[ $(docker compose config --images) == lineweb-server ]] || fail "Unexpected Compose project"
+[[ $(docker inspect -f '{{.HostConfig.Memory}}' "$service") == 536870912 ]] || fail "Unexpected memory limit"
+docker exec "$service" test -f /var/lib/lineweb/.db-initialized
+health "$origin"
+old=$(docker inspect -f '{{.Image}}' "$service")
+[[ $(docker image inspect -f '{{.Id}}' lineweb-server:latest) == "$old" ]] || fail "Image tag drift"
+echo "Current image $old"
+if [[ $mode == check ]]; then exit 0; fi
+[[ $mode == publish && $# == 5 ]] || fail "Use the PowerShell launcher"
+rev=$2 stage=$3 digest=$4 index=$5
+[[ $rev =~ ^[a-f0-9]{40}$ && $digest =~ ^[a-f0-9]{64}$ && $index =~ ^[a-f0-9]{64}$ ]] || fail "Invalid digest"
+[[ $stage =~ ^/root/lineweb-stage\.[a-zA-Z0-9]{8}$ && $(realpath -e "$stage") == "$stage" ]] || fail "Invalid stage"
+printf '%s  %s\n' "$digest" "$stage/client.tar.gz" | sha256sum -c -
+(( $(df -Pm "$stage" | awk 'NR==2{print $4}') >= 3072 )) || fail "Need 3 GiB free disk"
+git fetch deploy master
+[[ $(git rev-parse FETCH_HEAD) == "$rev" ]] || fail "Remote revision changed"
+git merge-base --is-ancestor HEAD "$rev" || fail "Not a fast-forward"
+git diff --quiet -I '^[[:space:]]*#' HEAD "$rev" -- docker-compose.yml &&
+git diff --quiet HEAD "$rev" -- server/prisma/schema.prisma server/scripts/docker-entrypoint.sh ||
+    fail "Schema, Compose or entrypoint changed: review separately"
+build="$stage/build"
+mkdir "$build" "$build/client-dist"
+cleanup() {
+    # The staging directory was created by mktemp, never target the live checkout.
+    if [[ $(realpath -e "$stage") == "$stage" && $build == "$stage/build" ]]; then
+        rm -rf --one-file-system -- "$build"
+        rm -f -- "$stage/client.tar.gz"
+    fi
+}
+trap cleanup EXIT
+git show "$rev:Dockerfile.low-memory" > "$build/Dockerfile"
+git archive "$rev" server | tar -xf - -C "$build"
+tar -xzf "$stage/client.tar.gz" -C "$build/client-dist"
+printf '%s  %s\n' "$index" "$build/client-dist/index.html" | sha256sum -c -
+limits=(--rm --memory=288m --memory-swap=480m --cpus=0.75 --pids-limit=96)
+guard
+docker run "${limits[@]}" -v "$build/server:/app/server" -w /app/server \
+    -e NODE_OPTIONS=--max-old-space-size=180 -e PRISMA_SKIP_POSTINSTALL_GENERATE=true "$base" sh -ec '
+    npm ci --omit=dev --no-audit --no-fund --maxsockets=4 --fetch-retries=1 --fetch-timeout=60000
+    cp node_modules/@prisma/engines/libquery_engine-linux-musl-*.so.node node_modules/prisma/
+    sed "s/provider = \"sqlite\"/provider = \"postgresql\"/" prisma/schema.prisma > prisma/schema.pg.prisma
+    '
+guard
+docker run "${limits[@]}" --network none -v "$build/server:/app/server" -w /app/server "$base" sh -ec '
+    node_modules/.bin/prisma generate --schema=prisma/schema.pg.prisma
+    node -e "require(\"sharp\");require(\"@prisma/client\")"
+    '
+# Reuse Bash only when the running and build environments match.
+[[ $(docker exec "$service" cat /etc/alpine-release) == "$(docker run "${limits[@]}" --network none "$base" cat /etc/alpine-release)" ]] ||
+    fail "Alpine version mismatch"
+mkdir -p "$build/runtime/bin" "$build/runtime/usr/lib"
+for lib in /bin/bash /usr/lib/libreadline.so.8 /usr/lib/libncursesw.so.6; do
+    docker cp -L "$service:$lib" "$build/runtime$lib"
+done
+guard
+image="lineweb-server:${rev:0:12}-${stage##*.}"
+docker build --network=none --pull=false --label "org.opencontainers.image.revision=$rev" -t "$image" "$build"
+docker run "${limits[@]}" --network none --entrypoint /bin/bash "$image" -ec '
+    test -x /usr/local/bin/docker-entrypoint.sh
+    bash -n /usr/local/bin/docker-entrypoint.sh
+    test -f /app/client/dist/index.html
+    test -x node_modules/.bin/tsx
+    node -e "require(\"sharp\");require(\"@prisma/client\")"
+    '
+guard
+[[ $(docker inspect -f '{{.Image}}' "$service") == "$old" ]] || fail "Running image changed"
+rollback="lineweb-server:rollback-${stage##*.}"
+docker tag "$old" "$rollback"
+cp docker-compose.yml "$stage/rollback.yml"
+echo "Rollback image $rollback; Compose file $stage/rollback.yml"
+restore() {
+    local rc=$?
+    trap - EXIT HUP INT TERM
+    echo "Release failed, restoring $rollback" >&2
+    docker tag "$rollback" lineweb-server:latest
+    up "$stage/rollback.yml"
+    health "$origin"
+    echo "Previous release restored" >&2
+    cleanup
+    exit "$rc"
+}
+trap restore EXIT
+trap 'exit 1' HUP INT TERM
+docker tag "$image" lineweb-server:latest
+up "$app/docker-compose.yml"
+[[ $(docker inspect -f '{{.Image}}' "$service") == "$(docker image inspect -f '{{.Id}}' "$image")" ]]
+health "$origin"
+health https://120.24.223.65
+[[ $(curl -fsS --max-time 8 "$origin/" | sha256sum | cut -d' ' -f1) == "$index" ]]
+curl -fsS --max-time 8 "$origin/api/features" |
+    python3 -c 'import json,sys;sys.exit(set(json.load(sys.stdin)["features"])!=set("posts comments pages aiAssistant webProxy calculator oauthApps registration".split()))'
+guard
+git merge --ff-only "$rev"
+trap - HUP INT TERM
+trap cleanup EXIT
+echo "Published $rev"
