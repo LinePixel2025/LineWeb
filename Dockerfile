@@ -27,7 +27,7 @@ RUN npm ci && npm cache clean --force
 
 # 复制源码并构建
 COPY client/ ./
-RUN npx vite build
+RUN NODE_OPTIONS=--max-old-space-size=768 npx vite build
 
 
 # ---- Stage 2: 最终运行镜像 ----
@@ -39,13 +39,12 @@ RUN apk add --no-cache bash
 
 # 安装 server 生产依赖（tsx + prisma CLI 均在 dependencies 中）
 COPY server/package.json server/package-lock.json ./
+# 先等待前端构建产物，再安装后端依赖，避免低内存 ECS 并行执行两次 npm ci + Vite。
+COPY --from=client-build /app/client/dist /app/client/dist
 RUN npm ci --omit=dev && npm cache clean --force
 
 # 复制 server 源码、Prisma schema、脚本
 COPY server/ ./
-
-# 复制前端构建产物（供 Express 在生产模式下 serve）
-COPY --from=client-build /app/client/dist /app/client/dist
 
 # 入口脚本
 COPY server/scripts/docker-entrypoint.sh /usr/local/bin/
