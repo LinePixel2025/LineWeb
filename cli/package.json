@@ -20,6 +20,7 @@
     "typecheck": "tsc --noEmit",
     "build": "node scripts/build.mjs",
     "build:bundle": "node scripts/build.mjs --bundle",
+    "package": "node scripts/package.mjs",
     "install:local": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install.ps1"
   },
   "devDependencies": {

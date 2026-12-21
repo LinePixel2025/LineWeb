@@ -13,6 +13,7 @@
     "build": "cd client && npx vite build",
     "build:cli": "cd cli && npm run build",
     "install:cli": "npm --prefix cli run install:local",
+    "package:cli": "npm --prefix cli run package",
     "db:migrate": "cd server && npx prisma migrate dev",
     "db:push": "cd server && npx prisma db push",
     "db:seed": "cd server && npx prisma db seed",

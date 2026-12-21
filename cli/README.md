@@ -6,20 +6,23 @@
 
 任选一种，装完在任意终端输入 `lineweb` 即可。
 
-### 方式一：Windows 安装脚本（推荐，运行时不依赖 Node）
+### 方式一：安装包（推荐，运行时不依赖 Node）
 
-在仓库根目录执行：
+在仓库根目录执行 `npm run package:cli` 生成 `cli/dist/lineweb-setup-<版本>.zip`（内含 `lineweb.exe`、`install.bat`、`uninstall.bat`、`install.ps1`）。把它发给用户，解压后双击 `install.bat` 即可：
+
+- 安装到 `%LOCALAPPDATA%\LineWeb\bin\lineweb.exe`，并写入用户 PATH（不需要管理员权限，不改系统级 PATH）；
+- 同时在当前 PATH 里已有的用户目录（`%USERPROFILE%\.local\bin`、`%APPDATA%\npm`、`%LOCALAPPDATA%\Microsoft\WindowsApps` 中存在的那些）放一个 `lineweb.cmd` 转发，所以**已经打开的终端不用重启**就能用 `lineweb`；
+- 双击 `uninstall.bat` 卸载（只删自己创建的转发文件，不动登录凭据）。
+
+仓库内也可以直接装：
 
 ```powershell
-npm run install:cli
-```
-
-脚本会构建 `cli/dist/LineWebCLI.exe`，安装为 `%LOCALAPPDATA%\LineWeb\bin\lineweb.exe`，并把该目录写入用户 PATH（不需要管理员权限，不改系统级 PATH）。新开终端后 `lineweb` 生效。可用 `-Rebuild` 强制重建，`-Uninstall` 卸载：
-
-```powershell
+npm run install:cli                                          # 构建并安装
 powershell -ExecutionPolicy Bypass -File cli\scripts\install.ps1 -Rebuild
 powershell -ExecutionPolicy Bypass -File cli\scripts\install.ps1 -Uninstall
 ```
+
+常用参数：`-Dir` 换安装目录，`-NoShim` 不建转发，`-ShimDir <目录>` 手动指定转发目录，`-NoPath` 不改 PATH。
 
 ### 方式二：npm 全局链接（已装 Node 18+，跨平台）
 
