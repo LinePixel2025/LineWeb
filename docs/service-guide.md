@@ -4,6 +4,7 @@
 
 | 我要做什么 | 从哪里开始 | 完成标志 |
 | --- | --- | --- |
+| 用命令行接入或交给 Agent 执行 | [CLI 上手教程](cli-guide.md) · [Agent 自动化](cli-agent.md) | 能核对登录站点并读取权限列表 |
 | 发布网站并显示在首页 | [子路径与门户](lineweb-service-onboarding.md) | 从首页进入，刷新深链，API 返回预期数据 |
 | 用 LineWeb 账号登录 | [OIDC 登录](oidc-sso.md) | 两次登录映射到同一账号，退出后本地会话失效 |
 | 读取资料、文章、评论或网盘，代用户写入 | [业务 OAuth](app-auth-api.md) | 获准请求成功，越权请求返回 403 |

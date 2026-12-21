@@ -9,6 +9,8 @@ const out = new URL('manual/', import.meta.url)
 mkdirSync(out, {recursive:true})
 const chapters = [
   ['service-guide','接入路线与服务清单'],
+  ['cli-guide','CLI 上手教程'],
+  ['cli-agent','CLI 自动化与 Agent'],
   ['lineweb-service-onboarding','网关与门户'],
   ['oidc-sso','统一登录 OIDC'],
   ['app-auth-api','业务授权 OAuth'],
@@ -53,4 +55,3 @@ const css = readFileSync(new URL('manual.css',import.meta.url),'utf8')
 const page = '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>服务接入手册 · LineWeb</title><style>'+css+'</style><body><header><a href="/">← LineWeb</a><a href="llms.txt">Agent 索引</a><a href="llms-full.txt">Markdown 全文 ↗</a></header><main><nav><b>服务接入手册</b>'+nav+'<small>使用浏览器查找搜索全文</small></nav><section>'+body+'</section></main><a class="top" href="#" aria-label="返回顶部">↑</a></body></html>'
 for(const [,hash] of page.matchAll(/href="#([^"]+)"/g)) if(!page.includes('id="'+hash+'"')) throw Error(hash)
 for(const [name,data] of Object.entries({'index.html':page,'llms.txt':index,'llms-full.txt':full})) writeFileSync(new URL(name,out),data)
-
