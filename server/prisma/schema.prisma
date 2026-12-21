@@ -1,3 +1,7 @@
+// Legacy entertainment, chat, drive, economy and reader models/fields are
+// intentionally retained to avoid destructive production db push operations.
+// Application routes and services must not use these retired records.
+
 generator client {
   provider = "prisma-client-js"
 }
@@ -16,13 +20,13 @@ model User {
   status                 String                @default("active") // pending | active | rejected（注册审核）
   apiRateLimit           Int                   @default(8000) @map("api_rate_limit") // 次/15min；0=不限业务配额
   settings               String? // JSON：用户个性化设置（背景类型、颜色等）
-  canAccessDrive         Boolean               @default(false) // 是否有网盘访问权限
-  storageQuota           BigInt                @default(2147483648) @map("storage_quota") // 网盘空间上限（字节，默认 2 GiB）
+  canAccessDrive         Boolean               @default(false) // Legacy retired drive field; retained for data compatibility.
+  storageQuota           BigInt                @default(2147483648) @map("storage_quota") // Legacy retired drive quota; retained for data compatibility.
   avatarPath             String?               @map("avatar_path") // 存储节点路径（如 _avatars/1.webp）
-  avatarVersion          Int                   @default(0) @map("avatar_version") // 聊天头像版本号（上传/删除自增，0 = 无头像）
-  chatBackend            String                @default("self") @map("chat_backend") // 聊天后端：self = 自建（默认）| xmpp = neko XMPP（可选）
+  avatarVersion          Int                   @default(0) @map("avatar_version") // Avatar version for client cache invalidation.
+  chatBackend            String                @default("self") @map("chat_backend") // Legacy retired chat field; retained for data compatibility.
   tokenValidAfter        DateTime              @default(now()) @map("token_valid_after") // JWT 失效校验基准时间
-  gameStatsImportedAt    DateTime?             @map("game_stats_imported_at") // 本地战绩一次性迁移标记
+  gameStatsImportedAt    DateTime?             @map("game_stats_imported_at") // Legacy retired game-stat marker.
   createdAt              DateTime              @default(now()) @map("created_at")
   updatedAt              DateTime              @updatedAt @map("updated_at")
   posts                  Post[]

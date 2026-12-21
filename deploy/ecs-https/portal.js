@@ -1,7 +1,7 @@
 (() => {
   const rootElement = document.documentElement
   const accents = new Set(['blue', 'violet', 'cyan', 'green', 'amber', 'indigo', 'orange', 'rose'])
-  const state = { services: [], posts: null, postsError: false, quota: null }
+  const state = { services: [], posts: null, postsError: false }
   let sidebarServices = []
   let rendering = false
   let lastHomeSignature = ''
@@ -101,7 +101,7 @@
     }
     section.append(el('div', 'ecs-sidebar-divider'))
     for (const [name, path, iconName] of [
-      ['文章', '/posts', 'book'], ['网盘', '/drive', 'folder'],
+      ['文章', '/posts', 'book'],
       ['应用中心', '/apps', 'grid'], ['个人资料', '/profile', 'user'],
     ]) {
       const link = el('a', 'gh-sidebar-item ecs-sidebar-link ecs-sidebar-core-link')
@@ -137,18 +137,6 @@
     const date = new Date(value)
     if (Number.isNaN(date.getTime())) return ''
     return `${date.getMonth() + 1}月${date.getDate()}日`
-  }
-
-  function formatBytes(value) {
-    let bytes = Number(value)
-    if (!Number.isFinite(bytes) || bytes < 0) return '0 B'
-    const units = ['B', 'KB', 'MB', 'GB', 'TB']
-    let unit = 0
-    while (bytes >= 1024 && unit < units.length - 1) {
-      bytes /= 1024
-      unit += 1
-    }
-    return `${bytes >= 10 || unit === 0 ? bytes.toFixed(0) : bytes.toFixed(1)} ${units[unit]}`
   }
 
   function serviceCard(service) {
@@ -251,48 +239,6 @@
     return panel
   }
 
-  function renderDrive() {
-    const panel = el('section', 'ecs-home-panel ecs-drive-panel')
-    panel.setAttribute('aria-labelledby', 'ecs-drive-heading')
-    const head = el('div', 'ecs-home-section-head ecs-home-section-head--compact')
-    const titleWrap = el('div')
-    titleWrap.append(el('p', 'ecs-home-kicker', 'CLOUD DRIVE'))
-    const title = el('h2', 'ecs-home-title ecs-home-title--small', '网盘')
-    title.id = 'ecs-drive-heading'
-    titleWrap.append(title)
-    head.append(titleWrap, internalLink('打开网盘 →', '/drive', 'ecs-text-link'))
-    panel.append(head)
-    const card = internalLink('', '/drive', 'ecs-drive-entry')
-    const mark = el('span', 'ecs-drive-mark')
-    mark.append(icon('folder'))
-    const copy = el('span', 'ecs-drive-copy')
-    copy.append(el('strong', '', '我的网盘'), el('span', '', '上传、整理与下载你的文件'))
-    card.append(mark, copy)
-    panel.append(card)
-    if (state.quota) {
-      const usage = el('div', 'ecs-drive-usage')
-      const used = Number(state.quota.used)
-      if (state.quota.unlimited) {
-        usage.append(el('span', '', '已用空间 '), el('strong', '', formatBytes(used)))
-      } else {
-        const total = Number(state.quota.quota)
-        const percent = total > 0 ? Math.min(100, Math.max(0, (used / total) * 100)) : 0
-        const labels = el('div', 'ecs-drive-usage-labels')
-        labels.append(el('span', '', '已用空间'), el('strong', '', `${formatBytes(used)} / ${formatBytes(total)}`))
-        const track = el('div', 'ecs-drive-track')
-        const fill = el('span')
-        fill.style.width = `${percent.toFixed(1)}%`
-        track.append(fill)
-        usage.append(labels, track)
-      }
-      panel.append(usage)
-    }
-    const note = el('div', 'ecs-drive-note')
-    note.append(el('span', 'ecs-drive-dot'), el('span', '', '公共网盘可在网盘页面顶部切换'))
-    panel.append(note)
-    return panel
-  }
-
   function renderHome() {
     const home = document.querySelector('.gh-layout-root:not(.gh-layout-root--auth) .gh-home')
     if (!home) return
@@ -300,7 +246,6 @@
     const signature = [
       state.services.length,
       state.posts === null ? 'loading' : state.postsError ? 'error' : `posts:${state.posts.length}:${state.posts[0]?.id || ''}`,
-      state.quota ? `${state.quota.used}:${state.quota.quota}:${state.quota.unlimited}` : '',
     ].join('|')
     if (signature === lastHomeSignature && home.querySelector(':scope > .ecs-home-dashboard')) return
     lastHomeSignature = signature
@@ -309,7 +254,7 @@
     const heroCopy = el('div', 'ecs-home-hero-copy')
     heroCopy.append(el('p', 'ecs-home-kicker', 'LINEWEB · ECS'))
     heroCopy.append(el('h1', 'ecs-home-hero-title', '服务与内容，一处直达'))
-    heroCopy.append(el('p', 'ecs-home-hero-subtitle', '通过统一 HTTPS 入口访问 ECS 服务，管理文章与网盘。'))
+    heroCopy.append(el('p', 'ecs-home-hero-subtitle', '通过统一 HTTPS 入口访问 ECS 服务并阅读文章。'))
     const security = el('div', 'ecs-home-security')
     security.append(el('span', 'ecs-home-security-dot'))
     const securityCopy = el('div')
@@ -319,8 +264,8 @@
     hero.append(heroCopy, security)
     dashboard.append(hero)
     if (state.services.length) dashboard.append(renderServices())
-    const lower = el('div', 'ecs-home-lower')
-    lower.append(renderArticles(), renderDrive())
+    const lower = el('div', 'ecs-home-lower ecs-home-lower--single')
+    lower.append(renderArticles())
     dashboard.append(lower)
     const previous = home.querySelector(':scope > .ecs-home-dashboard')
     if (previous) previous.replaceWith(dashboard)
@@ -361,14 +306,12 @@
     if (!token || contentLoading || contentToken === token) return
     contentToken = token
     contentLoading = true
-    Promise.all([
-      apiGet('/posts?page=1&limit=3').then(data => ({ data })).catch(error => ({ error })),
-      apiGet('/drive/quota').then(data => ({ data })).catch(error => ({ error })),
-    ]).then(([postsResult, quotaResult]) => {
+    apiGet('/posts?page=1&limit=3').then(data => {
       lastHomeSignature = ''
-      if ('data' in postsResult) state.posts = Array.isArray(postsResult.data.posts) ? postsResult.data.posts : []
-      else state.postsError = true
-      if ('data' in quotaResult) state.quota = quotaResult.data
+      state.posts = Array.isArray(data.posts) ? data.posts : []
+      state.postsError = false
+    }).catch(() => {
+      state.postsError = true
     }).finally(() => {
       contentLoading = false
       applyAll()

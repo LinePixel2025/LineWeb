@@ -34,22 +34,12 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
     items: [
       { path: '/admin/users', label: '用户管理', icon: 'users', showPendingBadge: true },
       { path: '/admin/devices', label: '设备监控', icon: 'eye' },
-      { path: '/admin/chat', label: '聊天治理', icon: 'shield' },
     ],
   },
   {
     title: 'AI',
     items: [
       { path: '/admin/ai', label: 'AI 助手', icon: 'sparkles' },
-      { path: '/admin/ai-chat', label: 'AI 对话设置', icon: 'ai' },
-    ],
-  },
-  {
-    title: '运营',
-    items: [
-      { path: '/admin/points', label: '积分体系', icon: 'coin' },
-      { path: '/admin/crisis', label: 'Lineweb 危机', icon: 'wallet' },
-      { path: '/admin/company', label: '公司', icon: 'bank' },
     ],
   },
   {
@@ -65,7 +55,7 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
   },
 ]
 
-/** 按完整路径段匹配，避免 /admin/ai 误吞 /admin/ai-chat。 */
+/** 按完整路径段匹配，避免 /admin/ai 误吞同前缀的其它路径。 */
 export function isAdminNavItemActive(itemPath: string, pathname: string): boolean {
   if (itemPath === '/admin') {
     return pathname === '/admin' || pathname.startsWith('/admin/edit/')

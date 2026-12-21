@@ -1,6 +1,6 @@
 # ECS 统一 HTTPS 入口与 LineWeb 界面收敛
 
-本次迁移把 ECS 上面向浏览器的服务统一到 `https://120.24.223.65`，通过路径区分服务。LineWeb 首页与侧边栏收敛为 ECS 服务、文章、网盘三类入口，并隐藏游戏、积分、股市、银行、危机、宠物、主题与称号等外观和玩法入口。
+ECS 上面向浏览器的服务统一到 `https://120.24.223.65`，通过路径区分服务。LineWeb 已删除娱乐、聊天与网盘模块，首页与侧边栏只保留 ECS 服务、文章和保留的站点工具。
 
 ![LineWeb ECS 工作台预览](./preview-workspace.png)
 
@@ -25,29 +25,25 @@
 
 ## LineWeb 界面
 
-登录页保持原有账号密码登录方式。登录后，首页由三部分组成：
+登录页保持原有账号密码登录方式。登录后，首页由两部分组成：
 
 1. `ECS 服务`：按“站点与工具”“运维管理”分组展示服务卡片，包含服务名、用途、统一路径、当前页面标记和跳转箭头。
 2. `文章`：显示最近 3 篇文章，支持直接打开文章和全部文章列表。
-3. `网盘`：显示我的网盘入口、空间用量和公共网盘切换提示。
+侧边栏显示 ECS 服务、文章、计算器、网页反代、应用中心和个人资料。ECS 服务列表来自 [portal.json](../../deploy/ecs-https/portal.json)，新增服务后首页和侧边栏会同时更新。
 
-侧边栏只显示 ECS 服务以及“文章”“网盘”。ECS 服务列表来自 [portal.json](../../deploy/ecs-https/portal.json)，新增服务后首页和侧边栏会同时更新。
-
-以下入口已隐藏，直接访问会返回首页：
+以下旧入口已从应用删除，Caddy 会直接返回首页：
 
 - 游戏大厅、全部单机与联机游戏、农场、游戏排行榜
 - 宠物、宠物对战、宠物商店、搜打撤、藏品室、官方商店
 - 积分中心、积分抽奖
 - 模拟股市、银行、公司、LineWeb 危机
 - 主题商店与已佩戴的付费主题
-- 侧边栏中的聊天、AI 对话、网页反代、阅读器、音乐、关于页面入口
+- 聊天、独立 AI 对话、网盘、小说阅读器和音乐
 
-顶部积分余额、称号徽章、音乐播放器、AI 悬浮助手、游戏邀请、危机弹窗和公共银行分红弹窗均已隐藏。个人资料页中的积分卡片、称号卡片与危机税款卡片也会隐藏。
-
-本次只调整前端可见性。数据库表、积分余额、持仓、游戏记录、称号、主题资产、后端 API 与管理员维护能力均保留，后续可以恢复。收起的样式和路由规则集中在：
+对应前端页面、Context、组件、服务端路由、服务、定时任务、WebSocket 入口、依赖和功能开关均已删除。为允许非破坏性部署，历史数据库表、历史文件与旧 FeatureFlag 行暂未物理清理，但应用没有对应读写入口。相关网关重定向集中在：
 
 - [portal.css](../../deploy/ecs-https/portal.css)：隐藏规则与 ECS 工作台样式
-- [portal.js](../../deploy/ecs-https/portal.js)：首页、侧边栏、文章与网盘数据渲染
+- [portal.js](../../deploy/ecs-https/portal.js)：首页、侧边栏与文章数据渲染
 - [routes.caddy](../../deploy/ecs-https/routes.caddy)：隐藏路由的 `302` 规则
 
 线上面向登录用户的预览采用等价 DOM 与接口数据生成，见 [工作台预览](./preview-workspace.png) 和 [登录页实测截图](./preview-login.png)。
@@ -59,8 +55,8 @@
 | 文件 | 用途 |
 | --- | --- |
 | `portal.json` | 服务名称、路径、描述、图标、分组、侧边栏开关 |
-| `portal.css` | 隐藏旧入口、响应式服务卡片、文章和网盘样式 |
-| `portal.js` | 注入首页和侧边栏，读取服务目录、文章和网盘配额 |
+| `portal.css` | 隐藏旧 UI 残留、响应式服务卡片与文章样式 |
+| `portal.js` | 注入首页和侧边栏，读取服务目录与文章 |
 | `routes.caddy` | HTTPS 主站路径、API 转发、Cookie Path、隐藏路由 |
 | `sites.caddy` | 旧 HTTP 端口到新 HTTPS 路径的 `308` 跳转 |
 | `assets.py` | 子路径前端适配、首页注入、Cookie/API 兼容 |
@@ -129,6 +125,8 @@ curl -fsS https://120.24.223.65/ecs-portal/services.json
 curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' http://120.24.223.65:8787/
 curl -sS -o /dev/null -w '%{http_code}\n' https://120.24.223.65/center/
 curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' https://120.24.223.65/games
+curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' https://120.24.223.65/drive
+curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' https://120.24.223.65/chat
 ```
 
 ECS 上保留了本次迁移前的配置备份：
@@ -138,9 +136,9 @@ ECS 上保留了本次迁移前的配置备份：
 
 `install.sh` 会先验证新 Caddy 配置，再替换正式文件。新进程启动或健康检查失败时，脚本会自动恢复上一份 Caddy 配置与适配文件。后端端口迁移的恢复步骤写在各个服务文档中。
 
-## 仍需外部客户端完成的步骤
+## 外部存储节点与 Agent
 
-LineWeb 的外部存储节点不会随 ECS 网页迁移自动更新。迁移前它连接 `ws://120.24.223.65:8780/ws/storage`，现在应连接 `wss://120.24.223.65/ws/storage`。当前 `/api/health` 的 `storageNode` 仍为 `disconnected`，说明外部节点尚未切到新地址。具体步骤见 [LineWeb 迁移指南](./lineweb.md)。
+LineWeb 的外部存储节点现在只负责头像文件，应使用 `wss://120.24.223.65/ws/storage`。它不再提供网盘、聊天图片、阅读器或音乐数据；`/api/health` 中的 `storageNode` 只反映头像存储连通性。
 
 已安装的 ServerMaster agent 也需要把服务端地址切到 HTTPS 路径，旧 `http://120.24.223.65:8700` 可以通过跳转完成首次引导，长期运行建议使用 `https://120.24.223.65/servermaster`，详见 [ServerMaster 迁移指南](./servermaster.md)。
 

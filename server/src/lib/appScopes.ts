@@ -7,7 +7,7 @@
  *   2. 端点白名单：应用令牌只能访问 APP_ENDPOINT_RULES 里列出的端点。
  *
  * 设计原则：默认拒绝。没有出现在白名单里的端点，应用令牌一律 403，
- * 因此用户管理、设备监控、站点统计、AI 配置、网盘同步等管理能力
+ * 因此用户管理、设备监控、站点统计、AI 配置等管理能力
  * 永远不可能被第三方应用触达。
  */
 
@@ -19,8 +19,6 @@ export const APP_SCOPES = [
   'comment:write',
   'health:read',
   'health:write',
-  'drive:read',
-  'drive:write',
   'content:write',
   'comment:moderate',
 ] as const
@@ -39,8 +37,6 @@ export const APP_SCOPE_LABELS: Record<AppScope, string> = {
   'comment:write': '以你的身份发表评论',
   'health:read': '读取你的屏幕时间数据',
   'health:write': '上报你的屏幕时间数据',
-  'drive:read': '读取你的网盘文件',
-  'drive:write': '管理你的网盘文件',
   'content:write': '管理自己的文章',
   'comment:moderate': '管理全部评论',
 }
@@ -52,8 +48,6 @@ export const APP_SCOPE_DESCRIPTIONS: Record<AppScope, string> = {
   'comment:write': '以你的账号发表评论',
   'health:read': '读取你的屏幕使用时间与每日目标',
   'health:write': '上报屏幕使用时间、设置每日目标',
-  'drive:read': '列出、搜索并下载你自己的网盘文件',
-  'drive:write': '上传、新建文件夹、重命名、移动或删除你自己的网盘文件',
   'content:write': '创建、编辑、删除自己的文章，并可调用 AI 写作辅助',
   'comment:moderate': '编辑或删除任意用户的评论',
 }
@@ -72,12 +66,6 @@ export function scopeRequiresCapability(scope: AppScope): Capability | null {
   if (scope === 'content:write' || scope === 'comment:moderate') return scope
   return null
 }
-
-/**
- * 网盘 scope —— 除 scope 本身外还受账号 canAccessDrive 开关约束，
- * 且始终只能访问本人上传的文件（应用令牌不具备 drive:all，不享受越权豁免）。
- */
-export const DRIVE_SCOPES: readonly AppScope[] = ['drive:read', 'drive:write']
 
 /** 账号当前能力所能支撑的能力派生 scope */
 export function scopesFromCapabilities(capabilities: Capability[]): AppScope[] {
@@ -124,14 +112,13 @@ export interface AppEndpointRule {
 /**
  * 应用令牌端点白名单 —— 第三方应用唯一可达的 API 面。
  *
- * pattern 匹配的是完整路径 `${req.baseUrl}${req.path}`（如 /api/drive/files），
+ * pattern 匹配的是完整路径 `${req.baseUrl}${req.path}`（如 /api/posts），
  * 与 middleware/auth.ts 中下载票据的判断方式一致。
  *
  * 未列入此表的端点对应用令牌一律拒绝，包括（但不限于）：
  *   /api/users、/api/devices、/api/stats、/api/ai/config、
  *   /api/pages/*（页面管理 = content:manage，应用永远不可达）、
- *   /api/drive/sync、/api/drive/resolve-path、/api/drive/download-ticket/*、
- *   /api/drive/favorites/*、/api/oauth/*（应用不能自我提权）、
+ *   /api/oauth/*（应用不能自我提权）、
  *   /api/auth/profile、/api/auth/settings、/api/auth/logout（应用不能改密或把你登出）、
  *   POST/DELETE /api/auth/avatar，以及 /api 自描述端点。
  */
@@ -150,32 +137,21 @@ export const APP_ENDPOINT_RULES: readonly AppEndpointRule[] = [
   { method: 'GET', pattern: /^\/api\/comments\/admin\/.+$/, scope: 'comment:moderate' },
   { method: 'GET', pattern: /^\/api\/health\/screen-time(\/range)?$/, scope: 'health:read' },
   { method: 'GET', pattern: /^\/api\/health\/daily-goal$/, scope: 'health:read' },
-  { method: 'GET', pattern: /^\/api\/drive\/files$/, scope: 'drive:read' },
-  { method: 'GET', pattern: /^\/api\/drive\/files\/\d+$/, scope: 'drive:read' },
-  { method: 'GET', pattern: /^\/api\/drive\/search$/, scope: 'drive:read' },
-  { method: 'GET', pattern: /^\/api\/drive\/fts-search$/, scope: 'drive:read' },
-  { method: 'GET', pattern: /^\/api\/drive\/files\/\d+\/download$/, scope: 'drive:read' },
-  { method: 'GET', pattern: /^\/api\/drive\/download\/\d+$/, scope: 'drive:read' },
 
   // === POST ===
   { method: 'POST', pattern: /^\/api\/posts$/, scope: 'content:write' },
   { method: 'POST', pattern: /^\/api\/ai\/write\/(summary|polish|titles|draft)$/, scope: 'content:write' },
   { method: 'POST', pattern: /^\/api\/comments$/, scope: 'comment:write' },
   { method: 'POST', pattern: /^\/api\/health\/push$/, scope: 'health:write' },
-  { method: 'POST', pattern: /^\/api\/drive\/folders$/, scope: 'drive:write' },
-  { method: 'POST', pattern: /^\/api\/drive\/files$/, scope: 'drive:write' },
-  { method: 'POST', pattern: /^\/api\/drive\/upload$/, scope: 'drive:write' },
 
   // === PUT ===
   { method: 'PUT', pattern: /^\/api\/posts\/\d+$/, scope: 'content:write' },
   { method: 'PUT', pattern: /^\/api\/comments\/\d+$/, scope: 'comment:moderate' },
   { method: 'PUT', pattern: /^\/api\/health\/daily-goal$/, scope: 'health:write' },
-  { method: 'PUT', pattern: /^\/api\/drive\/files\/\d+$/, scope: 'drive:write' },
 
   // === DELETE ===
   { method: 'DELETE', pattern: /^\/api\/posts\/\d+$/, scope: 'content:write' },
   { method: 'DELETE', pattern: /^\/api\/comments\/\d+$/, scope: 'comment:moderate' },
-  { method: 'DELETE', pattern: /^\/api\/drive\/files\/\d+$/, scope: 'drive:write' },
 ]
 
 /**

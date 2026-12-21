@@ -13,12 +13,9 @@ export const CAPABILITIES = [
   'stats:view',
   'device:view',
   'ai:configure',
-  'drive:all',
   'app:manage',
   'proxy:manage',
   'feature:manage',
-  'points:manage',
-  'chat:manage',
   'personal:manage',
 ] as const
 
@@ -32,12 +29,9 @@ export const CAPABILITY_LABELS: Record<Capability, string> = {
   'stats:view': '站点统计',
   'device:view': '设备监控',
   'ai:configure': 'AI 配置',
-  'drive:all': '网盘全量访问',
   'app:manage': '应用授权管理',
   'proxy:manage': '网页反代管理',
   'feature:manage': '功能开关管理',
-  'points:manage': '积分体系管理',
-  'chat:manage': '聊天治理（封禁 / 解封）',
   'personal:manage': '个人空间（管理员私人服务）',
 }
 
@@ -91,14 +85,10 @@ export const ADMIN_ROUTE_CAPABILITIES: { prefix: string; capability: Capability 
   { prefix: '/admin/users', capability: 'user:manage' },
   { prefix: '/admin/devices', capability: 'device:view' },
   { prefix: '/admin/ai', capability: 'ai:configure' },     // AI 助手设置
-  { prefix: '/admin/ai-chat', capability: 'ai:configure' }, // AI 对话设置
   { prefix: '/admin/apps', capability: 'app:manage' },
   { prefix: '/admin/updates', capability: 'app:manage' },
   { prefix: '/admin/proxy', capability: 'proxy:manage' },
   { prefix: '/admin/features', capability: 'feature:manage' },
-  { prefix: '/admin/points', capability: 'points:manage' },
-  { prefix: '/admin/crisis', capability: 'points:manage' }, // 危机征收与积分同源，复用 points:manage
-  { prefix: '/admin/chat', capability: 'chat:manage' },
   { prefix: '/admin/announcements', capability: 'content:manage' },
   { prefix: '/personal-space', capability: 'personal:manage' }, // 个人空间（管理员私人服务，非 /admin 前缀）
   { prefix: '/admin/api', capability: null },        // API 接入指南：任何管理区账号可见

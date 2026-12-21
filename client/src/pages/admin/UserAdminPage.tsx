@@ -16,11 +16,6 @@ interface UserItem {
   status: 'pending' | 'active' | 'rejected'
   /** 全局 API 限额（次/15min，0=不限；管理员恒不受限） */
   apiRateLimit: number
-  canAccessDrive?: boolean
-  /** 网盘空间上限（字节数，字符串以避免 BigInt 精度问题；'0' 表示不限） */
-  storageQuota?: string
-  /** 已用网盘空间（字节数） */
-  storageUsed?: string
   createdAt: string
 }
 
@@ -56,14 +51,14 @@ const ROLE_OPTIONS: { value: EditableRole; label: string }[] = [
 /* ---------- role → capability 说明（与 server/src/lib/permissions.ts 一致） ---------- */
 
 const ROLE_HINTS: Record<string, string> = {
-  admin: '拥有全部能力：内容管理（全站文章与页面）、评论管理、用户管理、站点统计、设备监控、AI 配置、网盘全量访问（自动通过网盘开关，且不受空间配额限制）、应用授权管理、网页反代管理、功能开关管理、积分体系管理、聊天治理（封禁 / 解封）；管理员不受 API 限额与功能开关限制',
-  author: '内容编辑（content:write）：可创建、编辑、发布、删除自己的文章，并使用 AI 写作辅助；没有页面 / 评论 / 用户管理权限；网盘受「网盘权限」开关与空间配额约束',
-  user: '无管理能力：可浏览内容、发表评论、使用个人功能（数字健康、个人资料）；网盘受「网盘权限」开关与空间配额约束',
+  admin: '拥有全部管理能力：内容、评论、用户、站点统计、设备监控、AI 配置、应用授权、网页反代、功能开关与个人空间；管理员不受 API 限额与功能开关限制',
+  author: '内容编辑（content:write）：可创建、编辑、发布、删除自己的文章，并使用 AI 写作辅助',
+  user: '无管理能力：可浏览内容、发表评论，并使用数字健康和个人资料等基础功能',
 }
 
 /** 列表里的角色能力概览（角色徽章下方的小字） */
 const ROLE_SUMMARIES: Record<string, string> = {
-  admin: '全部能力（13 项）',
+  admin: '全部管理能力',
   author: '内容编辑（自己的文章）',
   user: '仅基础访问',
 }
@@ -72,45 +67,6 @@ function roleBadgeVariant(role: string): 'accent' | 'success' | 'default' {
   if (role === 'admin') return 'accent'
   if (role === 'author') return 'success'
   return 'default'
-}
-
-/* ---------- 空间配额展示 ---------- */
-
-const BYTES_PER_GB = 1024 ** 3
-
-/** 与后端 users.ts 一致：单用户配额上限 10 TiB（换算成 GB） */
-const MAX_QUOTA_GB = 10240
-
-/** 字节数（字符串）→ 可读大小；空值 / 非法值回退 '—' */
-function formatBytes(bytes?: string): string {
-  if (bytes === undefined || bytes === '') return '—'
-  const value = Number(bytes)
-  if (!Number.isFinite(value) || value < 0) return '—'
-  if (value === 0) return '0 B'
-  const units = ['B', 'KB', 'MB', 'GB', 'TB']
-  let size = value
-  let unitIndex = 0
-  while (size >= 1024 && unitIndex < units.length - 1) {
-    size /= 1024
-    unitIndex += 1
-  }
-  return `${size.toFixed(unitIndex === 0 ? 0 : 1)} ${units[unitIndex]}`
-}
-
-/**
- * 空间上限文案：管理员（drive:all）不受配额限制，显示「不限」；
- * 普通用户按字节数显示（'0' 表示禁止上传，不是不限）。
- */
-function quotaLimitLabel(user: UserItem): string {
-  if (user.role === 'admin') return '不限'
-  if (user.storageQuota === undefined || user.storageQuota === '') return '—'
-  return formatBytes(user.storageQuota)
-}
-
-/** 「已用 / 上限」文案；后端未返回配额字段时降级显示 '—' */
-function quotaDisplay(user: UserItem): string {
-  if (user.storageQuota === undefined && user.storageUsed === undefined) return '—'
-  return `${formatBytes(user.storageUsed)} / ${quotaLimitLabel(user)}`
 }
 
 /* ---------- main component ---------- */
@@ -128,8 +84,6 @@ export function UsersPanel() {
   const [editingId, setEditingId] = useState<number | null>(null)
   const [editRole, setEditRole] = useState<EditableRole>('user')
   const [editPassword, setEditPassword] = useState('')
-  // 空间上限输入（GB，支持小数）；留空表示不修改
-  const [editQuotaGb, setEditQuotaGb] = useState('')
   // API 限额输入（次/15min）；留空表示不修改
   const [editRateLimit, setEditRateLimit] = useState('')
 
@@ -159,35 +113,16 @@ export function UsersPanel() {
     setEditingId(u.id)
     setEditRole(u.role as EditableRole)
     setEditPassword('')
-    setEditQuotaGb('')
     setEditRateLimit(String(u.apiRateLimit ?? 600))
   }
 
   const cancelEdit = () => {
     setEditingId(null)
     setEditPassword('')
-    setEditQuotaGb('')
     setEditRateLimit('')
   }
 
   const handleUpdate = async (u: UserItem) => {
-    // 配额：留空不修改；填写时按 GB → 字节（字符串）传给配额接口
-    const quotaInput = editQuotaGb.trim()
-    let quotaBytes: string | null = null
-    if (quotaInput) {
-      const gb = Number(quotaInput)
-      if (!Number.isFinite(gb) || gb < 0) {
-        alert('空间上限请填写不小于 0 的 GB 数字（支持小数，留空表示不修改）')
-        return
-      }
-      // 与后端一致：配额上限 10 TiB
-      if (gb > MAX_QUOTA_GB) {
-        alert(`空间上限不能超过 ${MAX_QUOTA_GB} GB（10 TiB）`)
-        return
-      }
-      quotaBytes = String(Math.round(gb * BYTES_PER_GB))
-    }
-
     // API 限额：留空不修改；0 表示不限业务配额
     const rateInput = editRateLimit.trim()
     let rateLimit: number | null = null
@@ -209,18 +144,12 @@ export function UsersPanel() {
         await api.put(`/users/${u.id}`, body)
       }
 
-      // 配额改动走独立接口（字节数用纯数字字符串传输，避免 JS number 精度问题）
-      if (quotaBytes !== null) {
-        await api.put(`/users/${u.id}/quota`, { storageQuotaBytes: quotaBytes })
-      }
-
       if (rateLimit !== null) {
         await api.put(`/users/${u.id}/rate-limit`, { apiRateLimit: rateLimit })
       }
 
       setEditingId(null)
       setEditPassword('')
-      setEditQuotaGb('')
       setEditRateLimit('')
       fetchUsers()
     } catch (err: unknown) {
@@ -248,7 +177,7 @@ export function UsersPanel() {
     <div>
       <div className="gh-page-header">
         <h1>用户管理</h1>
-        <p>审核注册申请，管理角色、API 限额、网盘权限与空间配额</p>
+        <p>审核注册申请，管理角色与 API 限额</p>
       </div>
 
       <div className="gh-tabnav" style={{ marginBottom: 'var(--gh-space-4)' }}>
@@ -286,8 +215,6 @@ export function UsersPanel() {
                 <th style={{ width: '18%' }}>邮箱</th>
                 <th>角色</th>
                 <th>状态</th>
-                <th style={{ width: '80px' }}>网盘</th>
-                <th style={{ width: '150px' }}>空间</th>
                 <th style={{ width: '150px' }}>API 限额</th>
                 <th>注册时间</th>
                 <th style={{ textAlign: 'right' }}>操作</th>
@@ -299,7 +226,6 @@ export function UsersPanel() {
                 const hasChanges = isEditing && (
                   editRole !== u.role
                   || editPassword.trim() !== ''
-                  || editQuotaGb.trim() !== ''
                   || (editRateLimit.trim() !== '' && Number(editRateLimit) !== u.apiRateLimit)
                 )
                 return (
@@ -346,51 +272,6 @@ export function UsersPanel() {
                       <Badge variant={statusBadgeVariant(u.status)}>
                         {STATUS_LABELS[u.status] ?? u.status}
                       </Badge>
-                    </td>
-                    <td style={{ textAlign: 'center' }}>
-                      <Button
-                        variant={u.canAccessDrive ? 'primary' : 'secondary'}
-                        size="sm"
-                        onClick={async () => {
-                          try {
-                            await api.put(`/users/${u.id}/drive-access`, { canAccessDrive: !u.canAccessDrive })
-                            fetchUsers()
-                          } catch (err: unknown) {
-                            alert(err instanceof Error ? err.message : '操作失败')
-                          }
-                        }}
-                      >
-                        {u.canAccessDrive ? '已开启' : '未开启'}
-                      </Button>
-                    </td>
-                    <td>
-                      {isEditing ? (
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                          <input
-                            className="gh-input"
-                            type="number"
-                            min="0"
-                            step="0.1"
-                            placeholder="留空不修改"
-                            value={editQuotaGb}
-                            onChange={e => setEditQuotaGb(e.target.value)}
-                            style={{ width: '110px', padding: '4px 8px', fontSize: 'var(--gh-text-xs)' }}
-                            aria-label={`${u.username} 的空间上限（GB）`}
-                          />
-                          <span className="gh-text-tertiary" style={{ fontSize: 'var(--gh-text-xs)' }}>
-                            上限（GB），当前 {quotaLimitLabel(u)}
-                          </span>
-                        </div>
-                      ) : (
-                        <div style={{ fontSize: 'var(--gh-text-xs)' }}>
-                          <div>{quotaDisplay(u)}</div>
-                          {u.role === 'admin' && (
-                            <span className="gh-text-tertiary" style={{ fontSize: 'var(--gh-text-xs)' }}>
-                              管理员不受配额限制
-                            </span>
-                          )}
-                        </div>
-                      )}
                     </td>
                     <td>
                       {isEditing ? (

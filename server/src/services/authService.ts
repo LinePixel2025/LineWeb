@@ -15,7 +15,6 @@ export interface TokenResponse {
     status: string
     capabilities: Capability[]
     settings: string | null
-    canAccessDrive: boolean
   }
 }
 
@@ -31,7 +30,7 @@ export interface RegisterResponse {
 /**
  * 签发账号登录令牌
  *
- * 令牌只携带 userId 与 role；能力矩阵与网盘开关每次请求从数据库解析
+ * 令牌只携带 userId 与 role；能力矩阵每次请求从当前角色解析
  * （见 middleware/auth.ts），因此角色调整即时生效。
  * ts 为毫秒级签发时间，供 tokenValidAfter 精确比对（登出/改密立即失效）。
  * expiresInDays 供设备长期登录（rememberDays）使用。
@@ -49,14 +48,14 @@ function signToken(
 
 function buildTokenResponse(user: {
   id: number; username: string; email: string; role: string; status: string;
-  settings: string | null; canAccessDrive: boolean;
+  settings: string | null;
 }, expiresInDays?: number): TokenResponse {
   return {
     token: signToken(user, expiresInDays),
     user: {
       id: user.id, username: user.username, email: user.email,
       role: user.role, status: user.status, capabilities: capabilitiesForRole(user.role),
-      settings: user.settings, canAccessDrive: user.canAccessDrive,
+      settings: user.settings,
     },
   }
 }
@@ -123,7 +122,7 @@ export async function loginUser(identifier: string, password: string, rememberDa
 export async function getUserById(userId: number) {
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { id: true, username: true, email: true, role: true, status: true, settings: true, canAccessDrive: true, createdAt: true },
+    select: { id: true, username: true, email: true, role: true, status: true, settings: true, createdAt: true },
   })
   if (!user) return null
   return { ...user, capabilities: capabilitiesForRole(user.role) }
@@ -136,7 +135,7 @@ export async function updateUserSettings(userId: number, settings: string) {
   const user = await prisma.user.update({
     where: { id: userId },
     data: { settings },
-    select: { id: true, username: true, email: true, role: true, status: true, settings: true, canAccessDrive: true },
+    select: { id: true, username: true, email: true, role: true, status: true, settings: true },
   })
   return { ...user, capabilities: capabilitiesForRole(user.role) }
 }
@@ -181,7 +180,7 @@ export async function updateUserProfile(userId: number, input: UpdateProfileInpu
   const updated = await prisma.user.update({
     where: { id: userId },
     data,
-    select: { id: true, username: true, email: true, role: true, status: true, settings: true, canAccessDrive: true },
+    select: { id: true, username: true, email: true, role: true, status: true, settings: true },
   })
   const updatedWithCapabilities = { ...updated, capabilities: capabilitiesForRole(updated.role) }
 

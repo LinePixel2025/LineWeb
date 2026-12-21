@@ -126,7 +126,7 @@ export default memo(function AdminLayout() {
     const enabled = !allFeaturesEnabled
     const confirmed = window.confirm(enabled
       ? '确认一键开启全部功能？所有功能开关将恢复为开启状态。'
-      : '确认一键关闭网站全部功能？关闭后普通用户将无法使用文章、聊天、游戏等全部功能（管理员不受影响），可随时回到这里一键恢复。')
+      : '确认一键关闭网站全部功能？关闭后普通用户将无法使用文章、页面等全部功能（管理员不受影响），可随时回到这里一键恢复。')
     if (!confirmed) return
     setFeatureBusy(true)
     api.put<{ features: Record<FeatureKey, boolean> }>('/admin/features/all', { enabled })
@@ -206,7 +206,7 @@ export default memo(function AdminLayout() {
                     <span className="gh-sidebar-icon"><Icon name={item.icon} size={18} /></span>
                     <span className="gh-sidebar-label">{item.label}</span>
                     {item.showPendingBadge && pendingUsers > 0 && (
-                      <span className="gh-chat-nav-badge">{pendingUsers > 99 ? '99+' : pendingUsers}</span>
+                      <span className="gh-sidebar-count-badge">{pendingUsers > 99 ? '99+' : pendingUsers}</span>
                     )}
                   </Link>
                 ))}

@@ -7,7 +7,7 @@
 | 用命令行接入或交给 Agent 执行 | [CLI 上手教程](cli-guide.md) · [Agent 自动化](cli-agent.md) | 能核对登录站点并读取权限列表 |
 | 发布网站并显示在首页 | [子路径与门户](lineweb-service-onboarding.md) | 从首页进入，刷新深链，API 返回预期数据 |
 | 用 LineWeb 账号登录 | [OIDC 登录](oidc-sso.md) | 两次登录映射到同一账号，退出后本地会话失效 |
-| 读取资料、文章、评论或网盘，代用户写入 | [业务 OAuth](app-auth-api.md) | 获准请求成功，越权请求返回 403 |
+| 读取资料、文章或评论，代用户写入 | [业务 OAuth](app-auth-api.md) | 获准请求成功，越权请求返回 403 |
 | 同步屏幕时间或管理目标 | [数字健康](digital-health-app.md) | 同一天重复上报不会重复累计，按需回读 |
 | 分发安装包和更新日志 | [更新托管](app-updates.md) | 旧版检测到更新，同版本无需更新，下载校验通过 |
 
@@ -30,7 +30,7 @@ lineweb oauth scopes
 
 | 入口 | 接入要点 | 验证方法 |
 | --- | --- | --- |
-| [LineWeb](https://120.24.223.65/) | 主站负责服务目录、文章和网盘 | 打开服务卡片，核对地址，再检查主站 `/api/health` |
+| [LineWeb](https://120.24.223.65/) | 主站负责服务目录、文章与自定义页面 | 打开服务卡片，核对地址，再检查主站 `/api/health` |
 | [Aurora Center](https://120.24.223.65/center/) | 网关剥离 `/center` | 从设备页刷新，确认请求仍带公开前缀 |
 | [MemoFlow](https://120.24.223.65/memoflow/) | 独立应用使用子路径回源 | 打开记忆看板，确认资源与登录回跳留在该路径 |
 | [班级留言](https://120.24.223.65/classmessage/) | 页面适配与接口分流 | 用测试数据打开回复链接，核对链接参数与回执 |
@@ -52,7 +52,6 @@ curl -sS -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer $LW_ACCESS_T
 | --- | --- | --- |
 | 本人资料 | `profile:read` → `GET /api/auth/me` | 账号设置由本人在主站完成 |
 | 文章与评论 | `content:read` → `GET /api/posts`、`GET /api/comments/post/:id` | 发文用 `content:write`，评论用 `comment:write`，审核用 `comment:moderate` |
-| 网盘 | `drive:read` → `GET /api/drive/files` | `drive:write` 只操作本人文件，先在测试文件夹验证 |
 | 数字健康 | `health:read` → `GET /api/health/screen-time` | `health:write` 可设置目标并上报。只需上报可用 OIDC 的 `health:sync` |
 
 将 `:id` 换成实际数字。只读测试后，用测试账号验证拒绝授权、越权和撤销。对未开放给应用令牌的接口，不要让用户把账号密码或主站令牌交给第三方。

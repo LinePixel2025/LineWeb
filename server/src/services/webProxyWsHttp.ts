@@ -5,8 +5,8 @@
  * 这里用「长轮询 + 上行 POST」把上游 WS 会话桥接成纯 HTTP，引导脚本里的
  * LWWebSocket polyfill 据此实现标准 WebSocket API，站点代码无感知。
  *
- * 设计与 services/chatPolling.ts 同构：会话绑定 userId + siteId，出站帧排进
- * 队列，poll 挂起最多 25 秒取一批帧。安全边界与 WS 中继完全一致：
+ * 会话绑定 userId + siteId，出站帧排进队列，poll 挂起最多 25 秒取一批帧。
+ * 安全边界与 WS 中继完全一致：
  * lw_proxy Cookie 鉴权 + 功能开关 + 站点归属 + 档案/family 白名单 + 逐跳
  * assertPublicHost（含黑名单）+ 复用 proxyQueue 的 WS 名额闸门。
  *

@@ -84,16 +84,10 @@
   渐变背景 + 居中 420px 卡片。
 - **首页**：`.gh-home` — 行 1 为 hero（纸页叠层 + 折线签名）+ 最新文章；行 2 为文章流 +
   快捷入口，右侧 340px 侧栏（身份 / 站点数据 / 数字健康 / 推荐功能）。
-- **个人资料**：`.gh-profile` — 300px 身份 + 积分 + 称号，右侧分组设置
+- **个人资料**：`.gh-profile` — 300px 身份卡，右侧分组设置
   （`.gh-settings-group` + `.gh-settings-list`）+ 分段控件。
 - **管理端**：`AdminLayout` 顶栏 `.gh-admin-toolbar`（吸顶毛玻璃卡 + 22px 标题）；
   表格在 `.gh-table-wrap` 内横向滚动；功能开关为 iOS 51×28 开关。
-- **网盘**：Finder 口径 — 工具栏（面包屑 / 视图分段 / 胶囊操作）、232px 源列表、
-  白色文件卡（44px 行）、右侧检查器、移动端 sheet。
-- **聊天**：iMessage 口径 — 300px 会话列表 + 会话区；气泡 18px 圆角、自己的为蓝底白字、
-  对方为填充灰；日期分隔 11px；输入区毛玻璃 + 胶囊输入框。
-- **游戏**：大厅便当卡（精选跨列 + 网格卡 + 即将上线占位）；单机/联机页统一外壳，
-  **牌面 / 棋盘 / 3D 场景保留自身美术**（设计决策，非遗漏）。
 
 ## 5. 签名元素
 
@@ -111,24 +105,23 @@ styles/
 ├── layout.css       外壳 / 抽屉 / 认证布局 / 页脚
 ├── pages.css        首页、文章、资料、计算器、编辑器等页面级样式
 ├── utilities.css    .u-* 工具类（替代静态内联样式）
-├── apple-chrome.css 尚未就地重写的模块（积分/宠物/农场/股市/反代/AI/管理端密度）覆盖层
-├── drive.css / chat*.css / games.css / 各游戏 CSS / 其它模块 CSS
+├── apple-chrome.css 反代 / 个人空间 / AI 与保留模块的共享覆盖层
+├── proxy.css / personalSpace.css / digital-health.css 等保留模块样式
 └── responsive.css   断点、sheet、44px 触控、打印
 ```
 
-`apple-chrome.css` 是**过渡层**：只覆盖外壳与控件，不覆盖游戏美术。把某个模块就地重写后，
+`apple-chrome.css` 只覆盖共享外壳与控件。把某个模块就地重写后，
 请删除这里的对应覆盖块，避免双份选择器长期堆积。
 
 ## 7. 新增样式规范
 
-1. 颜色/间距/圆角/阴影/动效一律用令牌，禁止写死 hex（游戏美术文件除外）。
+1. 颜色/间距/圆角/阴影/动效一律用令牌，禁止写死 hex。
 2. 控件优先用 `.gh-btn` / `.gh-input` / `.gh-badge` / `.gh-box`，不要新造按钮变体。
 3. 静态间距内联样式改用 `.u-*`（`.u-stack`、`.u-row`、`.u-gap-2`、`.u-mt-3`…）。
 4. 新模态用 `.gh-dialog-overlay > .gh-dialog`；移动端自动成为 sheet。
 5. 小节标题不要 `text-transform: uppercase`；用 12–13px / 600 的次级文本。
 6. 列表分组用内缩发丝线（`.gh-list-item::after` 或 `.gh-settings-row::before`），不要整行描边。
-7. 游戏美术文件（doudizhu/snake/minesweeper/jump/minecraft/gomoku/liar/uno/xiangqi/parkour/farm）
-   可以保留自身配色，但新增的 UI chrome 仍应走令牌。
+7. 网页反代等嵌入外部内容的区域可以保留目标站点配色，但新增的 UI chrome 仍应走令牌。
 
 ## 8. 验收
 

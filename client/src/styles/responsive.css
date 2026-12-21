@@ -90,7 +90,6 @@
   .gh-header-theme-btn { width: 44px; height: 44px; }
   .gh-header-user-btn { min-width: 44px; min-height: 44px; justify-content: center; padding: 3px; }
   .gh-header-menu { min-width: 200px; max-width: calc(100vw - 24px); }
-  .gh-header-points { min-height: 32px; padding: 0 9px; }
 
   .gh-admin-toolbar {
     padding: 8px 10px;

@@ -3,7 +3,6 @@ import rateLimit from 'express-rate-limit'
 import { AppError } from '../middleware/errorHandler.js'
 import { authenticate } from '../middleware/auth.js'
 import { registerUser, loginUser, getUserById, updateUserSettings, updateUserProfile, invalidateUserTokens } from '../services/authService.js'
-import { ensureNekoAccount } from '../services/nekoAccountSync.js'
 import { registerSchema, loginSchema, updateSettingsSchema, updateProfileSchema } from '../config/index.js'
 import { getErrorMessage, getErrorStatus } from '../lib/utils.js'
 import { requireFeature } from '../middleware/featureGuard.js'
@@ -83,11 +82,6 @@ router.put('/profile', authenticate, async (req: Request, res: Response) => {
 
   try {
     const result = await updateUserProfile(req.user!.userId, parsed.data)
-    // 用户名 lw_<id>（JID localpart）不随改名变化；改名后同步 neko displayName
-    // （kick 让 XMPP 后端的在线端重连并刷新显示名；未配置 neko 时内部 no-op）
-    if (parsed.data.username) {
-      void ensureNekoAccount(req.user!.userId, { kick: true })
-    }
     // 修改密码会使 tokenValidAfter 前移，旧 token 在下一次请求即失效（无需清缓存）
     res.json(result)
   } catch (err: unknown) {

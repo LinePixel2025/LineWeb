@@ -215,6 +215,18 @@
 }
 .gh-sidebar-item:hover { background: var(--gh-canvas-inset); color: var(--gh-text); }
 .gh-sidebar-item:active { background: var(--gh-fill-2); transform: scale(0.99); }
+.gh-sidebar-count-badge {
+  margin-left: auto;
+  min-width: 18px;
+  padding: 1px 5px;
+  border-radius: var(--gh-radius-pill);
+  background: var(--gh-danger);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+}
 
 .gh-sidebar-item--active {
   background: var(--gh-accent-soft);

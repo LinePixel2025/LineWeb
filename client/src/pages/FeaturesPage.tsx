@@ -12,10 +12,8 @@ interface FeaturedPage {
 
 const featureIcons: Record<string, IconName> = {
   calculator: 'settings',
-  games: 'gamepad',
   posts: 'book',
   profile: 'user',
-  aichat: 'sparkles',
   webproxy: 'globe',
 }
 
@@ -25,20 +23,6 @@ const features = [
     desc: '三角函数、对数、幂、阶乘、括号、DEG/RAD、记忆与历史',
     path: '/calculator',
     icon: 'calculator',
-  },
-  {
-    title: '游戏大厅',
-    desc: '单机或与好友联机畅玩 2048',
-    path: '/games',
-    icon: 'games',
-    badge: '联机',
-  },
-  {
-    title: 'DeepSeek 对话',
-    desc: '与站内 AI 对话，支持图片提问',
-    path: '/deepseek',
-    icon: 'aichat',
-    badge: '需登录',
   },
   {
     title: '网页反代',

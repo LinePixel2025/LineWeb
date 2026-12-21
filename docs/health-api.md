@@ -73,7 +73,7 @@ Authorization: Bearer <jwt_token>
 
 - 默认有效期 **7 天**
 - 请求体可带 `rememberDays`（整数 1–90）申请更长的有效期，供设备长期登录使用（仍是同一个登录令牌，**不引入第二套凭证**）
-- 令牌只签 `{ userId, role }`；能力与网盘开关每次请求从数据库解析；登出 / 改密码会让该账号所有旧令牌立即失效
+- 令牌只签 `{ userId, role }`；能力与账号状态每次请求从数据库解析；登出 / 改密码会让该账号所有旧令牌立即失效
 
 > **已移除的请求头**：`X-Screen-Time-Token`（以及 `X-API-Key`）自 2026-09 起不再被识别，携带它们等同于未认证，返回 `401`。
 >
@@ -117,7 +117,7 @@ Content-Type: application/json
     "id": 1,
     "username": "admin",
     "role": "admin",
-    "capabilities": ["content:write", "comment:moderate", "user:manage", "stats:view", "device:view", "ai:configure", "drive:all"],
+    "capabilities": ["content:write", "comment:moderate", "user:manage", "stats:view", "device:view", "ai:configure"],
     "canAccessDrive": true
   }
 }
@@ -568,4 +568,4 @@ print(resp.json()['logs'])
 - 仓库脚本：`scripts/time-master-push.py`、`scripts/time-master-guide.md`、`scripts/lineweb-screen-time-api.md`
 - 服务端实现：`server/src/routes/health.ts`、`server/src/services/screenTimeService.ts`
 - 通用 API 教程：`docs/api.md`
-- 部署指南：`docs/DEPLOYMENT_HTTP_3001.md`（当前描述的是阿里云 ECS 服务端 + 运行在本地 Windows 的存储节点这一部署形态）
+- 部署指南：`docs/ecs-https/README.md`（当前 ECS 拓扑；外部存储节点只承担头像存储）

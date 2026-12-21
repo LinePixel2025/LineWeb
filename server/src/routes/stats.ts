@@ -18,9 +18,6 @@ async function computeStats() {
     totalPages,
     publishedPages,
     featuredPages,
-    totalDriveFiles,
-    totalDriveFolders,
-    driveSizeResult,
   ] = await Promise.all([
     prisma.post.count(),
     prisma.post.count({ where: { published: true } }),
@@ -30,9 +27,6 @@ async function computeStats() {
     prisma.page.count(),
     prisma.page.count({ where: { published: true } }),
     prisma.page.count({ where: { featured: true } }),
-    prisma.driveFile.count({ where: { isFolder: false } }),
-    prisma.driveFile.count({ where: { isFolder: true } }),
-    prisma.driveFile.aggregate({ _sum: { size: true }, where: { isFolder: false } }),
   ])
 
   return {
@@ -40,11 +34,6 @@ async function computeStats() {
     users: { total: totalUsers, admins: adminUsers },
     comments: { total: totalComments },
     pages: { total: totalPages, published: publishedPages, featured: featuredPages },
-    drive: {
-      files: totalDriveFiles,
-      folders: totalDriveFolders,
-      totalSizeBytes: driveSizeResult._sum.size?.toString() || '0',
-    },
   }
 }
 

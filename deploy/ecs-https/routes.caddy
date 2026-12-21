@@ -132,7 +132,7 @@ handle @servermasterProtocol {
 }
 
 @retiredLineWebFeatures {
-	path /games /games/* /pets /pets/* /raid /raid/* /lottery /lottery/* /stocks /stocks/* /bank /bank/* /company /company/* /crisis /crisis/* /themes /themes/* /points /points/*
+	path /drive /drive/* /chat /chat/* /games /games/* /pets /pets/* /raid /raid/* /lottery /lottery/* /stocks /stocks/* /bank /bank/* /company /company/* /crisis /crisis/* /themes /themes/* /points /points/* /reader /reader/* /music /music/* /deepseek /deepseek/*
 }
 redir @retiredLineWebFeatures / 302
 

@@ -14,19 +14,7 @@ export const queryKeys = {
   stats: {
     public: ['stats', 'public'] as const,
   },
-  drive: {
-    files: (parentId: number | null, page: number) => ['drive', 'files', parentId, page] as const,
-  },
   health: {
     screenTime: ['health', 'screenTime'] as const,
-  },
-  aiChat: {
-    quota: ['ai-chat', 'quota'] as const,
-    conversations: ['ai-chat', 'conversations'] as const,
-    messages: (conversationId: number) => ['ai-chat', 'conversations', conversationId, 'messages'] as const,
-  },
-  games: {
-    leaderboard: (game: string, variant: string, page = 1) =>
-      ['games', 'leaderboard', game, variant, page] as const,
   },
 }

@@ -4,64 +4,6 @@ import { config } from '../config/index.js'
 import type { Request } from 'express'
 
 /**
- * 高频路径豁免全局限流 —— 由路由内的按用户限流接管。
- * 注意：这两个 limiter 都挂在 /api 上，req.path 不含 /api 前缀。
- */
-export const apiLimiterSkipPaths = [
-  /^\/games\/2048\/matches\/\d+\/moves\/?$/,
-  /^\/games\/2048\/sync\/?$/,
-  /^\/games\/2048\/presence\/?$/,
-  /^\/games\/doudizhu\/matches\/\d+\/actions\/?$/,
-  /^\/games\/doudizhu\/sync\/?$/,
-  /^\/games\/doudizhu\/presence\/?$/,
-  /^\/games\/snake\/matches\/\d+\/actions\/?$/,
-  /^\/games\/snake\/sync\/?$/,
-  /^\/games\/snake\/presence\/?$/,
-  /^\/games\/minesweeper\/matches\/\d+\/actions\/?$/,
-  /^\/games\/minesweeper\/sync\/?$/,
-  /^\/games\/minesweeper\/presence\/?$/,
-  /^\/games\/jump\/matches\/\d+\/actions\/?$/,
-  /^\/games\/jump\/sync\/?$/,
-  /^\/games\/jump\/presence\/?$/,
-  /^\/games\/minecraft\/matches\/\d+\/actions\/?$/,
-  /^\/games\/minecraft\/sync\/?$/,
-  /^\/games\/minecraft\/presence\/?$/,
-  /^\/games\/gomoku\/matches\/\d+\/actions\/?$/,
-  /^\/games\/gomoku\/sync\/?$/,
-  /^\/games\/gomoku\/presence\/?$/,
-  /^\/games\/liar\/matches\/\d+\/actions\/?$/,
-  /^\/games\/liar\/sync\/?$/,
-  /^\/games\/liar\/presence\/?$/,
-  /^\/games\/uno\/matches\/\d+\/actions\/?$/,
-  /^\/games\/uno\/sync\/?$/,
-  /^\/games\/uno\/presence\/?$/,
-  /^\/games\/xiangqi\/matches\/\d+\/actions\/?$/,
-  /^\/games\/xiangqi\/sync\/?$/,
-  /^\/games\/xiangqi\/presence\/?$/,
-  /^\/games\/parkour\/matches\/\d+\/actions\/?$/,
-  /^\/games\/parkour\/sync\/?$/,
-  /^\/games\/parkour\/presence\/?$/,
-  // 聊天 XMPP 长轮询（25s 挂起）由路由内按用户限流接管
-  /^\/chat\/xmpp\/http-/,
-  // 股市行情轮询（3 秒/次）由路由内按用户限流接管
-  /^\/stocks\/market\/?$/,
-  /^\/stocks\/market\/trend\/?$/,
-  // 宠物对战轮询 / 心跳（1.5 秒与 10 秒）由路由内 battlePollLimiter 接管
-  /^\/pets\/battle\/overview\/?$/,
-  /^\/pets\/battle\/\d+\/?$/,
-  /^\/pets\/battle\/\d+\/presence\/?$/,
-  // 统一邀请桥：无 WebSocket 时 5 秒轮询一次，由 battlePollLimiter 接管
-  /^\/pets\/battle\/invites\/?$/,
-  /^\/pets\/raid\/squad\/invites\/?$/,
-  // 音乐中转：<audio> 的 Range 请求与封面图批量加载，由路由内 600/5min 按用户限流接管
-  /^\/music\/(stream|image)\/?$/,
-]
-
-export function isHighFrequencyPath(req: Request): boolean {
-  return apiLimiterSkipPaths.some((pattern) => pattern.test(req.path))
-}
-
-/**
  * 认证前的 IP 防滥用硬上限。
  *
  * 这里只信任 JWT 中的 role claim 来放行管理员（不查库）：管理员豁免只是放宽
@@ -88,7 +30,7 @@ export const ipHardLimiter = rateLimit({
   limit: Math.max(100, Number.parseInt(process.env.API_IP_HARD_LIMIT || '30000', 10) || 30000),
   standardHeaders: true,
   legacyHeaders: false,
-  skip: (req) => isHighFrequencyPath(req) || hasAdminRoleClaim(req),
+  skip: hasAdminRoleClaim,
   message: { error: '请求过于频繁，请稍后再试' },
 })
 
@@ -110,7 +52,7 @@ export const userApiLimiter = rateLimit({
     if (!req.user) return true
     if (req.user.role === 'admin') return true
     if (req.user.apiRateLimit === 0) return true
-    return isHighFrequencyPath(req)
+    return false
   },
   message: { error: '请求过于频繁，请稍后再试' },
 })

@@ -4,7 +4,6 @@ import prisma from '../lib/prisma.js'
 import { config } from '../config/index.js'
 import {
   capabilitiesForRole,
-  roleHasCapability,
   type Capability,
 } from '../lib/permissions.js'
 import {
@@ -18,8 +17,8 @@ import {
 /**
  * 认证上下文 — 挂载到 req.user
  *
- * 注意：JWT 只签 `{ userId, role }`，能力（capabilities）与 canAccessDrive
- * 每次请求都从数据库解析，因此角色调整即时生效，且无法通过伪造令牌获得能力。
+ * JWT only carries `{ userId, role }`; capabilities are resolved from the
+ * current role on every request so permission changes take effect immediately.
  *
  * 第三方应用令牌（type === 'app'）是同一密钥签发的「作用域令牌」：
  *   - role 固定为 'app'，属于未知角色 → 所有基于角色的管理检查自动为假；
@@ -30,15 +29,10 @@ export interface AuthPayload {
   userId: number
   role: string
   capabilities: Capability[]
-  canAccessDrive: boolean
   /** 全局 API 限额（次/15min，0=不限）；应用令牌使用所属账号的限额 */
   apiRateLimit: number
-  /** 网盘空间上限（字节）；应用令牌使用所属账号的配额 */
-  storageQuota: bigint
-  // 下载票据相关（由 /api/drive/download-ticket/:id 签发）
+  // Session token type (OAuth app or proxy)
   type?: string
-  downloadFileId?: number
-  downloadNonce?: string
   // 第三方应用令牌相关
   scopes?: AppScope[]
   clientId?: string
@@ -59,8 +53,6 @@ interface TokenClaims {
   /** 毫秒级签发时间（自签 claim）——用于与 tokenValidAfter 精确比较，避免同秒宽限 */
   ts?: number
   type?: string
-  downloadFileId?: number
-  downloadNonce?: string
   /** 应用令牌：授权给哪个应用、被授予的 scope 清单 */
   clientId?: string
   scopes?: AppScope[]
@@ -82,7 +74,7 @@ async function resolveAppAuthContext(
   try {
     const user = await prisma.user.findUnique({
       where: { id: claims.userId },
-      select: { tokenValidAfter: true, role: true, status: true, canAccessDrive: true, apiRateLimit: true, storageQuota: true },
+      select: { tokenValidAfter: true, role: true, status: true, apiRateLimit: true },
     })
     if (!user) return { ok: false, reason: '账号不存在或已注销，请重新登录' }
     if (user.status !== 'active') return { ok: false, reason: '账号未通过审核或已被停用' }
@@ -125,9 +117,7 @@ async function resolveAppAuthContext(
         userId: claims.userId,
         role: 'app',
         capabilities: capabilityScopes as Capability[],
-        canAccessDrive: !!user.canAccessDrive,
         apiRateLimit: user.apiRateLimit,
-        storageQuota: user.storageQuota,
         type: config.oauthAccessTokenType,
         clientId,
         scopes: effectiveScopes,
@@ -169,7 +159,7 @@ export async function resolveAuthContext(token: string): Promise<
 
   const user = await prisma.user.findUnique({
     where: { id: claims.userId },
-    select: { tokenValidAfter: true, role: true, status: true, canAccessDrive: true, apiRateLimit: true, storageQuota: true },
+    select: { tokenValidAfter: true, role: true, status: true, apiRateLimit: true },
   })
   if (!user) return { ok: false, reason: '账号不存在或已注销，请重新登录' }
   if (user.status !== 'active') return { ok: false, reason: '账号未通过审核或已被停用' }
@@ -189,25 +179,11 @@ export async function resolveAuthContext(token: string): Promise<
       userId: claims.userId,
       role: user.role,
       capabilities: capabilitiesForRole(user.role),
-      canAccessDrive: !!user.canAccessDrive,
       apiRateLimit: user.apiRateLimit,
-      storageQuota: user.storageQuota,
       type: claims.type,
-      downloadFileId: claims.downloadFileId,
-      downloadNonce: claims.downloadNonce,
     },
   }
 }
-
-/**
- * 下载票据只对文件下载端点有效。
- * 票据用同一 secret 签发且常见于 URL / 浏览器历史 / 访问日志，
- * 因此不能被当作通用账号令牌去访问其它 API（越权面收口）。
- */
-const DOWNLOAD_ENDPOINT_PATTERNS = [
-  /^\/api\/drive\/download\/\d+$/,
-  /^\/api\/drive\/files\/\d+\/download$/,
-]
 
 /**
  * baseUrl + path 拼出完整路径（全局中间件与路由内中间件看到的 req.path 粒度不同）
@@ -220,17 +196,12 @@ function fullRequestPath(req: Request): string {
   return fullPath.length > 1 && fullPath.endsWith('/') ? fullPath.slice(0, -1) : fullPath
 }
 
-function isDownloadEndpoint(req: Request): boolean {
-  const fullPath = fullRequestPath(req)
-  return DOWNLOAD_ENDPOINT_PATTERNS.some((pattern) => pattern.test(fullPath))
-}
-
 /**
  * 第三方应用令牌的端点白名单校验
  *
  * 应用令牌只被允许访问 APP_ENDPOINT_RULES 中列出的端点（最小权限）：未列出 → 403，
  * 已列出但未获对应 scope → 403。因此用户管理、设备监控、站点统计、AI 配置、
- * 网盘同步、授权管理自身等端点对应用完全不可达。
+ * 授权管理自身等端点对应用完全不可达。
  *
  * 返回 null 表示通过；否则返回应发送的错误响应。
  */
@@ -250,7 +221,7 @@ function checkAppTokenAccess(req: Request, user: AuthPayload): { status: number;
  *
  * 凭证来源（都是同一个登录 JWT）：
  *   1. `Authorization: Bearer <jwt>`
- *   2. `?token=<jwt>`（下载直链，浏览器无法设置请求头）
+ *   2. `?token=<jwt>` (legacy browser clients)
  *
  * 幂等：全局中间件已解析过时，路由内再次调用 authenticate 直接放行。
  */
@@ -274,11 +245,6 @@ export async function authenticate(req: Request, res: Response, next: NextFuncti
     const result = await resolveAuthContext(token)
     if (!result.ok) {
       res.status(401).json({ error: queryToken && !bearer ? 'Token 无效' : result.reason })
-      return
-    }
-    // 下载票据仅限下载端点使用（403 而非 401，避免前端把它当成登录失效而登出）
-    if (result.user.type === 'download' && !isDownloadEndpoint(req)) {
-      res.status(403).json({ error: '下载票据仅可用于文件下载' })
       return
     }
     // 反代会话令牌（/proxy 用）不是账号令牌，禁止访问任何 /api 端点
@@ -321,10 +287,4 @@ export function requireCapability(...required: Capability[]) {
     }
     next()
   }
-}
-
-/** 角色是否具备能力（供路由内部做数据范围判断，如网盘越权豁免） */
-export function currentUserHasCapability(req: Request, capability: Capability): boolean {
-  const role = req.user?.role
-  return !!role && roleHasCapability(role, capability)
 }

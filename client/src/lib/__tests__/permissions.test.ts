@@ -96,10 +96,7 @@ describe('管理区路径 → 能力（导航过滤与路由守卫同源）', ()
     ['/admin/users', 'user:manage'],
     ['/admin/devices', 'device:view'],
     ['/admin/ai', 'ai:configure'],
-    ['/admin/ai-chat', 'ai:configure'],
     ['/admin/announcements', 'content:manage'],
-    ['/admin/chat', 'chat:manage'],
-    ['/admin/points', 'points:manage'],
     ['/admin/api', null],
     ['/profile', undefined],
     ['/', undefined],
@@ -115,14 +112,14 @@ describe('管理区路径 → 能力（导航过滤与路由守卫同源）', ()
 
   it('canAccessAdminPath 按账号能力放行/拦截', () => {
     const admin = { role: 'admin', capabilities: [...CAPABILITIES] }
-    const driveOnly = { role: 'user', capabilities: ['device:view'] }
+    const deviceOnly = { role: 'user', capabilities: ['device:view'] }
     const none = { role: 'user', capabilities: [] }
 
     expect(canAccessAdminPath(admin, '/admin/users')).toBe(true)
     expect(canAccessAdminPath(admin, '/admin/api')).toBe(true)
-    expect(canAccessAdminPath(driveOnly, '/admin/devices')).toBe(true)
-    expect(canAccessAdminPath(driveOnly, '/admin/users')).toBe(false)
-    expect(canAccessAdminPath(driveOnly, '/admin')).toBe(false)
+    expect(canAccessAdminPath(deviceOnly, '/admin/devices')).toBe(true)
+    expect(canAccessAdminPath(deviceOnly, '/admin/users')).toBe(false)
+    expect(canAccessAdminPath(deviceOnly, '/admin')).toBe(false)
     expect(canAccessAdminPath(none, '/admin/api')).toBe(false)
     // 非管理区路径不受能力限制
     expect(canAccessAdminPath(none, '/profile')).toBe(true)

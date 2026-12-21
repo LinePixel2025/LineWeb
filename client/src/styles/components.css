@@ -529,13 +529,6 @@ textarea.gh-input {
   margin: 6px 10px;
   background: var(--gh-border);
 }
-.gh-popover-titles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  padding: 4px 10px 6px;
-}
-
 /* =========================================================
    11. Table —— 卡片内表格
    ========================================================= */
@@ -849,6 +842,18 @@ h4 code {
   color: var(--gh-text-secondary);
   font-size: var(--gh-text-sm);
   font-variant-numeric: tabular-nums;
+}
+.gh-crop-upload-progress-bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--gh-radius-pill);
+  background: var(--gh-canvas-subtle);
+}
+.gh-crop-upload-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--gh-accent);
+  transition: width 120ms ease;
 }
 
 /* =========================================================

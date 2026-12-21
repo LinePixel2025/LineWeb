@@ -439,16 +439,6 @@
   font-weight: 600;
 }
 
-/* 站点公告条在聊天页不挤压消息区：聊天页里隐藏正文，只保留标题与入口 */
-.gh-content--chat .gh-announce-bar {
-  margin-bottom: var(--gh-space-1);
-  padding: 6px var(--gh-space-3);
-}
-
-.gh-content--chat .gh-announce-bar-text {
-  display: none;
-}
-
 @media (max-width: 767px) {
   .gh-announce-bar {
     flex-wrap: wrap;

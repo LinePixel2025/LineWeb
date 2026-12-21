@@ -15,16 +15,13 @@ export const CAPABILITIES = [
   'content:write',    // 自己的文章增删改 + AI 写作辅助
   'content:manage',   // 全站文章管理 + 页面管理（管理员专属）
   'comment:moderate', // 评论审核 / 编辑 / 删除
-  'user:manage',      // 用户管理（角色、网盘开关、头像、空间配额）
+  'user:manage',      // 用户管理（角色、审核、头像、API 限额）
   'stats:view',       // Dashboard 统计
   'device:view',      // 设备监控
   'ai:configure',     // AI 配置读写
-  'drive:all',        // 网盘：豁免 canAccessDrive + 可操作他人文件 + 不受空间配额限制
   'app:manage',       // 第三方应用授权管理（注册 / 停用 / 删除应用）
   'proxy:manage',     // 网页反代管理（黑名单 / 访问统计 / 排队赦免）
   'feature:manage',   // 站点功能开关管理（模块级全局开关）
-  'points:manage',    // 统一积分体系管理（规则、商店、用户调分）
-  'chat:manage',      // 聊天治理（封禁 / 解封聊天入口）
   'personal:manage',  // 个人空间（管理员私人服务，每管理员数据互相隔离）
 ] as const
 

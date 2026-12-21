@@ -15,7 +15,6 @@ interface User {
   /** 角色能力清单（服务端按角色解析），权限判断唯一依据 */
   capabilities?: string[]
   settings?: string  // JSON: 用户个性化设置
-  canAccessDrive?: boolean
 }
 
 interface RegisterResult {

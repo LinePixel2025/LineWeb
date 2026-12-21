@@ -176,9 +176,9 @@ export default function AvatarCropDialog({ file, onClose }: AvatarCropDialogProp
             <h3 className="gh-dialog-title">上传头像</h3>
             <div className="gh-crop-upload-progress">
               <p className="gh-crop-upload-progress-text">正在上传...</p>
-              <div className="gh-drive-upload-zone-progress-bar">
+              <div className="gh-crop-upload-progress-bar">
                 <div
-                  className="gh-drive-upload-zone-progress-fill"
+                  className="gh-crop-upload-progress-fill"
                   style={{ width: `${progress.total > 0 ? (progress.loaded / progress.total) * 100 : 0}%` }}
                 />
               </div>

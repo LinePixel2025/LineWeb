@@ -8,13 +8,13 @@
 - 模块级全局开关；缺失 key 默认开启。
 - 管理员（`role === 'admin'`）和被关闭功能的管理员入口始终可用。
 - 普通用户：客户端隐藏入口 + 服务端返回 `403 { error: '该功能已关闭', code: 'FEATURE_DISABLED', feature: '<key>' }`。
-- 纯前端功能（计算器、单机游戏）没有服务端 API，只能由前端 `RequireFeature` 拦截；文档中需明确。
+- 纯前端功能（计算器）没有服务端 API，只能由前端 `RequireFeature` 拦截。
 
 ## 2. 开关键
 
-`posts`、`comments`、`pages`、`drive`、`chat`、`games`、`gamesSingle`、`gamesOnline`、`aiAssistant`、`aiChat`、`webProxy`、`calculator`、`oauthApps`、`registration`。
+`posts`、`comments`、`pages`、`aiAssistant`、`webProxy`、`calculator`、`oauthApps`、`registration`。
 
-`gamesSingle` / `gamesOnline` 的生效值 = `games && 自身开关`。
+娱乐、聊天、网盘和独立 AI 对话已经删除，不再保留对应开关。数据库中的旧 `FeatureFlag` 行会被服务端忽略，不映射到任何路由。
 
 ## 3. 端点
 

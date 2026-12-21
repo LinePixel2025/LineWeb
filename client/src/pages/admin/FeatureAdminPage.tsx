@@ -44,7 +44,6 @@ export default function FeatureAdminPage() {
 
   const toggle = async (def: FeatureDefinition) => {
     if (!features || saving) return
-    if ((def.key === 'gamesSingle' || def.key === 'gamesOnline') && !features.games) return
     const next = !features[def.key]
     setError('')
     setSaving(def.key)
@@ -87,15 +86,13 @@ export default function FeatureAdminPage() {
             <section key={group} className="gh-box gh-feature-group">
               <h2 className="gh-feature-group-title">{group}</h2>
               {list.map((def) => {
-                const subGame = def.key === 'gamesSingle' || def.key === 'gamesOnline'
-                const disabled = saving === def.key || (subGame && !features.games)
+                const disabled = saving === def.key
                 const enabled = !!features[def.key]
                 return (
                   <div key={def.key} className={`gh-feature-row ${disabled ? 'gh-feature-row--disabled' : ''}`}>
                     <div className="gh-feature-copy">
                       <div className="gh-feature-label">
                         {def.label}
-                        {subGame && !features.games && <span className="gh-text-tertiary">（游戏总开关已关闭）</span>}
                       </div>
                       <div className="gh-feature-desc">{def.description}</div>
                     </div>

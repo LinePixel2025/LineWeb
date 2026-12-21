@@ -2,7 +2,6 @@ import sharp from 'sharp'
 import { Readable } from 'stream'
 import prisma from '../lib/prisma.js'
 import { streamWriteBinary, streamRead, sendCommand, isNodeConnected } from './storageTunnel.js'
-import { ensureAccount, fetchAvatar, isNekoChatEnabled, syncAvatarToNeko, toNekoId } from './nekoChat.js'
 
 const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
 const MAX_FILE_SIZE = 2 * 1024 * 1024
@@ -10,26 +9,6 @@ const AVATAR_DIR = '_avatars'
 
 function getAvatarPath(userId: number): string {
   return `${AVATAR_DIR}/${userId}.webp`
-}
-
-/**
- * 把 LineWeb 头像推给 neko（best-effort；仅当用户配置了 XMPP 后端时才有意义，
- * 用于聊天服务切回 XMPP 的账号能看到头像）。
- */
-async function pushAvatarToNeko(userId: number, buffer: Buffer | null): Promise<void> {
-  if (!isNekoChatEnabled()) return
-  try {
-    const user = await prisma.user.findUnique({
-      where: { id: userId },
-      select: { id: true, username: true },
-    })
-    if (!user) return
-    await ensureAccount(user)
-    await syncAvatarToNeko(userId, buffer)
-  } catch (err) {
-    const detail = err instanceof Error ? err.message : String(err)
-    console.warn(`[avatarService] 同步聊天头像失败（user=${userId}）：${detail}`)
-  }
 }
 
 async function processAvatar(buffer: Buffer): Promise<Buffer> {
@@ -97,33 +76,10 @@ export async function uploadAvatar(userId: number, buffer: Buffer, mimeType: str
   await streamWriteBinary(avatarPath, chunks, processed.length)
   await prisma.user.update({
     where: { id: userId },
-    // 自增版本号：聊天头像直链（/chat/avatars/<nekoId>?v=）用 ?v= 击穿浏览器缓存
+    // 自增版本号，供客户端绕过头像缓存。
     data: { avatarPath, avatarVersion: { increment: 1 } },
   })
-  // best-effort 同步到 neko（用户切回 XMPP 后端时头像可用；失败只记日志）
-  void pushAvatarToNeko(userId, processed)
   return avatarPath
-}
-
-/**
- * 补齐历史头像到 neko：bootstrap（XMPP 后端）时调用一次（best-effort）——
- * neko 侧没有头像才从存储节点读 `_avatars/<id>.webp` 推送，已有头像直接跳过。
- */
-export async function ensureAvatarSyncedToNeko(user: {
-  id: number
-  username: string
-}): Promise<void> {
-  if (!isNekoChatEnabled() || !isNodeConnected()) return
-  const avatarPath = await getAvatarPathByUserId(user.id)
-  if (!avatarPath) return
-  const existing = await fetchAvatar(toNekoId(user.id), {
-    id: user.id,
-    username: user.username,
-  }).catch(() => null)
-  if (existing) return
-  const chunks: Buffer[] = []
-  for await (const chunk of await getAvatarStream(avatarPath)) chunks.push(chunk)
-  await pushAvatarToNeko(user.id, Buffer.concat(chunks))
 }
 
 export async function getAvatarPathByUserId(userId: number): Promise<string | null> {
@@ -152,9 +108,7 @@ export async function deleteAvatar(userId: number): Promise<void> {
   }
   await prisma.user.update({
     where: { id: userId },
-    // 版本号同样自增：聊天侧用 ?v= 请求新地址，即使头像清空也能立刻看到回退
+    // 版本号自增，使客户端立即反映空头像。
     data: { avatarPath: null, avatarVersion: { increment: 1 } },
   })
-  // 聊天侧（neko）头像一并清除（best-effort；即使 LineWeb 侧没有头像也清一次）
-  void pushAvatarToNeko(userId, null)
 }

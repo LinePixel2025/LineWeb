@@ -58,9 +58,9 @@
 
 - 桌面 / 移动客户端（Time Master 等设备类应用）
 - 有服务端或纯前端的第三方 Web 应用
-- 需要代用户读写其 LineWeb 数据（屏幕时间、网盘文件等）的集成
+- 需要代用户读写其 LineWeb 数据（文章、评论、屏幕时间等）的集成
 
-> **不适用**：只需要读取公开内容（文章、页面、公开统计）的场景，直接调用 `auth-api.md` 里列出的公开端点即可，无需授权流程。
+> 第三方应用读取文章、页面或评论时，使用 `content:read` 的业务 OAuth 授权；账号登录令牌属于用户本人凭证，不应交给第三方保存。
 
 ---
 
@@ -266,22 +266,17 @@ curl http://localhost:5173/api/health/screen-time \
 | GET | `/api/comments/admin/posts`、`/api/comments/admin/post/:postId` | `comment:moderate` |
 | GET | `/api/health/screen-time`、`/api/health/screen-time/range` | `health:read` |
 | GET | `/api/health/daily-goal` | `health:read` |
-| GET | `/api/drive/files`、`/api/drive/files/:id`、`/api/drive/search`、`/api/drive/fts-search` | `drive:read` |
-| GET | `/api/drive/files/:id/download`、`/api/drive/download/:id` | `drive:read` |
 | POST | `/api/posts` | `content:write` |
 | POST | `/api/ai/write/summary`、`/api/ai/write/polish`、`/api/ai/write/titles`、`/api/ai/write/draft` | `content:write` |
 | POST | `/api/comments` | `comment:write` |
 | POST | `/api/health/push` | `health:write` |
-| POST | `/api/drive/folders`、`/api/drive/files`、`/api/drive/upload` | `drive:write` |
 | PUT | `/api/posts/:id` | `content:write`（仅自己的文章） |
 | PUT | `/api/comments/:id` | `comment:moderate` |
 | PUT | `/api/health/daily-goal` | `health:write` |
-| PUT | `/api/drive/files/:id` | `drive:write` |
 | DELETE | `/api/posts/:id` | `content:write`（仅自己的文章） |
 | DELETE | `/api/comments/:id` | `comment:moderate` |
-| DELETE | `/api/drive/files/:id` | `drive:write` |
 
-**永远无法访问**（无论申请什么 scope）：`/api/users/*`、`/api/devices`、`/api/stats`、`/api/ai/config`、页面管理写接口（页面管理 = `content:manage`，目前仅管理员）、`/api/chat/*`、`/api/drive/sync`、`/api/drive/resolve-path`、`/api/drive/download-ticket/*`、`/api/drive/favorites/*`、`/api/oauth/*`、`/api/auth/profile`、`/api/auth/settings`、`/api/auth/logout`、`POST|DELETE /api/auth/avatar`、`GET /api`。
+**永远无法访问**（无论申请什么 scope）：`/api/users/*`、`/api/devices`、`/api/stats`、`/api/ai/config`、页面管理写接口（页面管理 = `content:manage`，目前仅管理员）、`/api/oauth/*`、`/api/auth/profile`、`/api/auth/settings`、`/api/auth/logout`、`POST|DELETE /api/auth/avatar`、`GET /api`。已移除模块没有任何端点。
 
 > **2026-10 变更（breaking）**：`content:write` scope 的语义收窄为「管理自己的文章」。页面管理写端点已从应用白名单移除（页面管理改为管理员专属的 `content:manage` 能力，无法通过任何应用 scope 获得）。此前已授权、依赖应用管理页面的集成需要改由管理员账号直接操作，或等待后续新增页面 scope。
 
@@ -289,7 +284,6 @@ curl http://localhost:5173/api/health/screen-time \
 
 ### 6.2 数据范围
 
-- 网盘 scope 只覆盖**该用户自己上传的文件**；应用令牌不具备 `drive:all`，因此看不到、也操作不了他人的文件。
 - 屏幕时间 scope 只覆盖**该用户本人**的数据。
 - 读取已发布文章、页面和评论时申请 `content:read`。
 
@@ -308,8 +302,6 @@ curl http://localhost:5173/api/health/screen-time \
 | `comment:write` | 以你的账号发表评论 | — |
 | `health:read` | 读取你的屏幕使用时间与每日目标 | — |
 | `health:write` | 上报屏幕使用时间、设置每日目标 | — |
-| `drive:read` | 列出、搜索并下载你自己的网盘文件 | 账号需有网盘权限 |
-| `drive:write` | 上传、新建文件夹、重命名、移动或删除你自己的网盘文件 | 账号需有网盘权限 |
 | `content:write` | 创建、编辑、删除**自己的文章**，并可调用 AI 写作辅助（不再包含页面管理） | ⚠️ 账号本身须具备该能力（`author` / `admin`） |
 | `comment:moderate` | 编辑或删除任意用户的评论 | ⚠️ 账号本身须具备该能力 |
 
@@ -320,7 +312,7 @@ curl http://localhost:5173/api/health/screen-time \
 
 > 授权页会把 `content:write`、`comment:moderate` 标记为**高危权限**并排在最后，提醒用户"该应用可以代表你创建、编辑或删除你的文章与评论"。
 
-**不可申请**（不属于应用 scope）：`user:manage`、`device:view`、`ai:configure`、`stats:view`、`drive:all`、`app:manage`。
+**不可申请**（不属于应用 scope）：`user:manage`、`device:view`、`ai:configure`、`stats:view`、`app:manage`。
 
 > 最小权限原则：只申请业务真正需要的 scope。申请得越少，用户越容易信任，审核也越容易通过。
 
@@ -474,7 +466,7 @@ POST /api/oauth/revoke
 
 ```json
 { "error": "该端点不允许第三方应用访问" }
-{ "error": "应用未获得「drive:read」权限", "required": "drive:read" }
+{ "error": "应用未获得「content:write」权限", "required": "content:write" }
 ```
 
 ### 11.3 限流
@@ -743,4 +735,4 @@ curl -s -o /dev/null -w '%{http_code}\n' "$BASE/api/users" -H "Authorization: Be
 - 全站业务 API 默认需要登录；第三方应用令牌仍可访问 `APP_ENDPOINT_RULES` 白名单端点。
 - 为保持只读应用兼容，`content:read` 新增：`GET /api/posts`、`GET /api/posts/:slug`（排除 admin）、`GET /api/pages/featured`、`GET /api/pages/slug/:slug`、`GET /api/comments/post/:postId`。
 - `POST /api/oauth/token`、`POST /api/oauth/revoke` 仍匿名可用；`/api/features`、`/api/health`、`/api/version` 也保留公开。
-- 游戏战绩、聊天、用户管理、功能开关等端点不在应用白名单 → 应用令牌 403。
+- 用户管理、功能开关等端点不在应用白名单 → 应用令牌 403；娱乐、聊天和网盘端点已从服务端删除。

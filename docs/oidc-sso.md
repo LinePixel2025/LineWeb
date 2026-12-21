@@ -2,7 +2,7 @@
 
 > 数字健康应用可在登录时额外申请 `health:sync`。管理员先勾选「数字健康同步」（脚本参数 `--field healthSync`），首次使用即使在完全无感模式下也需用户确认。该权限不会增加 UserInfo 字段，换码时会额外返回仅供上报的 30 天凭证。详见 [快速同步指南](digital-health-app.md)。
 
-适用于希望用 LineWeb 账号登录的服务。LineWeb 使用 OpenID Connect（OIDC）授权码流程，服务通过标准客户端验证身份，再自行决定是否创建账号、分配权限和建立本地会话。需要文章、网盘等业务接口时，另行注册 [OAuth 应用](./app-auth-api.md)。
+适用于希望用 LineWeb 账号登录的服务。LineWeb 使用 OpenID Connect（OIDC）授权码流程，服务通过标准客户端验证身份，再自行决定是否创建账号、分配权限和建立本地会话。需要文章、评论等业务接口时，另行注册 [OAuth 应用](./app-auth-api.md)。
 
 ## 1. 注册登录服务
 

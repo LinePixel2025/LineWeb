@@ -59,6 +59,6 @@ stream.addEventListener('update', () => check().catch(console.error))
 
 管理接口使用账号 Bearer 认证，以 `/api/updates/manage` 为前缀。GET 根路径列出应用，GET `/:id/history` 按 before 分页，POST `/:id/releases/:version` 与 CLI 使用相同表单，DELETE 同一路径删除安装包，POST `/:id/reset-key` 重置发布密钥。
 
-Compose 复用 lineweb-init 持久卷的 `/var/lib/lineweb/updates`，本地默认工作目录下的 `.updates`，可用 UPDATE_STORAGE_DIR 覆盖。整个目录一起备份，包含应用登记、密钥摘要、版本元数据和安装包。无需网盘、存储节点或数据库迁移。当前按单进程部署，发布互斥和通知在进程内完成。历史版本长期保留，需监控磁盘余量。进程异常退出后可能留下 .upload- 临时目录，停服确认无上传后可清理。
+Compose 复用 lineweb-init 持久卷的 `/var/lib/lineweb/updates`，本地默认工作目录下的 `.updates`，可用 UPDATE_STORAGE_DIR 覆盖。整个目录一起备份，包含应用登记、密钥摘要、版本元数据和安装包。更新托管不依赖头像存储节点或数据库迁移。当前按单进程部署，发布互斥和通知在进程内完成。历史版本长期保留，需监控磁盘余量。进程异常退出后可能留下 .upload- 临时目录，停服确认无上传后可清理。
 
 本地验证在 server 目录执行 `node --import tsx scripts/verify-updates.mts`，使用临时目录和模拟管理员身份。

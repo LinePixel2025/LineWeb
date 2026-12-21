@@ -4,7 +4,6 @@ import { asyncHandler } from '../lib/asyncHandler.js'
 import { healthSyncAccount } from '../services/oidcService.js'
 import { requireFeature } from '../middleware/featureGuard.js'
 import { userApiLimiter } from '../middleware/rateLimits.js'
-import { requireCrisisSettled } from '../middleware/crisisGuard.js'
 import {
   pushScreenTimeSchema,
   setDailyGoalSchema,
@@ -30,10 +29,10 @@ export const healthSyncHandlers = [
       res.status(401).json({ error: 'invalid_token' })
       return
     }
-    req.user = { ...account, role: 'app', capabilities: [], canAccessDrive: false, storageQuota: 0n }
+    req.user = { ...account, role: 'app', capabilities: [] }
     next()
   }),
-  userApiLimiter, requireCrisisSettled(), requireFeature('oauthApps'),
+  userApiLimiter, requireFeature('oauthApps'),
   asyncHandler(async (req, res) => {
     const parsed = pushScreenTimeSchema.strict().safeParse(req.body)
     if (!parsed.success || !Number.isFinite(Date.parse(parsed.data.date))

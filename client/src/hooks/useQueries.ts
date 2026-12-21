@@ -130,10 +130,3 @@ export function useScreenTime() {
     queryFn: () => api.get<unknown>('/health/screen-time'),
   })
 }
-
-export function useDriveFiles(parentId: number | null, page: number) {
-  return useQuery({
-    queryKey: queryKeys.drive.files(parentId, page),
-    queryFn: () => api.get<unknown>(`/drive/files?parentId=${parentId ?? ''}&page=${page}`),
-  })
-}

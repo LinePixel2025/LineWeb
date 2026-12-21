@@ -19,8 +19,7 @@ import { isFeatureEnabled } from './featureService.js'
  *
  * 上游连不上时直接拒绝升级：站点自己的轮询降级逻辑会接管（"没有 WS 就降级"）。
  *
- * 注册顺序：initStorageTunnel → initNekoXmppProxy → initWebProxyWs → initChatHub。
- * chatHub 会快照并转发未知路径的 upgrade，所以本代理必须先注册才能拿到 /proxy-ws。
+ * 注册顺序：initStorageTunnel → initWebProxyWs。两者各接管独立升级路径。
  */
 
 const DIAL_TIMEOUT_MS = 10_000

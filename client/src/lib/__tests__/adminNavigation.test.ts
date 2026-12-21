@@ -17,16 +17,11 @@ describe('管理区独立导航', () => {
       '/admin/users',
       '/admin/devices',
       '/admin/ai',
-      '/admin/ai-chat',
     ]))
   })
 
-  it('保留后续新增的非游戏管理入口', () => {
+  it('保留平台管理入口且不含已移除的娱乐、聊天和网盘入口', () => {
     expect(navItems.map(item => item.path)).toEqual(expect.arrayContaining([
-      '/admin/chat',
-      '/admin/points',
-      '/admin/crisis',
-      '/admin/company',
       '/admin/features',
       '/admin/apps',
       '/admin/updates',
@@ -34,6 +29,15 @@ describe('管理区独立导航', () => {
       '/personal-space',
       '/admin/api',
     ]))
+    for (const removedPath of [
+      '/admin/ai-chat',
+      '/admin/chat',
+      '/admin/points',
+      '/admin/crisis',
+      '/admin/company',
+    ]) {
+      expect(navItems.some(item => item.path === removedPath)).toBe(false)
+    }
   })
 
   it('不包含游戏管理入口', () => {
@@ -51,10 +55,9 @@ describe('管理导航激活路径', () => {
     expect(isAdminNavItemActive('/admin', '/admin/edit/42')).toBe(true)
   })
 
-  it('AI 助手与 AI 对话不会互相抢占激活态', () => {
+  it('AI 助手不会误激活其它路径', () => {
     expect(isAdminNavItemActive('/admin/ai', '/admin/ai')).toBe(true)
-    expect(isAdminNavItemActive('/admin/ai', '/admin/ai-chat')).toBe(false)
-    expect(isAdminNavItemActive('/admin/ai-chat', '/admin/ai-chat')).toBe(true)
+    expect(isAdminNavItemActive('/admin/ai', '/admin/ai-other')).toBe(false)
   })
 
   it('页面编辑器保持激活页面管理', () => {

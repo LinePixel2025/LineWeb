@@ -1,6 +1,6 @@
 # LineWeb 新项目接入指南
 
-以 **Example** 为例，将一个独立 Web 服务发布到 `https://120.24.223.65/example/`，从 LineWeb 首页进入，并可使用 LineWeb 账号登录。文章、网盘等 LineWeb 数据按需另行授权。
+以 **Example** 为例，将一个独立 Web 服务发布到 `https://120.24.223.65/example/`，从 LineWeb 首页进入，并可使用 LineWeb 账号登录。文章等 LineWeb 数据按需另行授权。
 
 ## 1. 确定接入范围
 
@@ -9,7 +9,7 @@
 | 通过统一 HTTPS 地址访问 | Caddy 子路径反向代理 | `deploy/ecs-https/routes.caddy` |
 | 在首页和侧边栏展示入口 | ECS 服务目录 | `deploy/ecs-https/portal.json` |
 | 使用 LineWeb 账号登录 | OpenID Connect（OIDC）授权码流程 | LineWeb `/admin/apps` → **接入登录服务** |
-| 代表用户读写文章、网盘、屏幕时间等数据 | 业务 OAuth 授权码流程 | LineWeb `/admin/apps` → **注册 OAuth 应用** |
+| 代表用户读写文章或屏幕时间等数据 | 业务 OAuth 授权码流程 | LineWeb `/admin/apps` → **注册 OAuth 应用** |
 
 网关和门户负责转发与导航。用户也可以直接打开服务地址，服务端须对业务页面、API 和连接单独执行自己的登录与权限检查。公用工具可以只接网关和门户，使用已有账号体系的服务可以在准备好账号关联策略后再启用统一登录。
 
@@ -148,9 +148,9 @@ ID Token 有效 5 分钟，UserInfo 访问令牌有效 10 分钟，默认不返�
 
 仅统一登录的服务完成第 6 节即可。需要代表用户操作数据时，在 `/admin/apps` 另外注册 **OAuth 应用**，使用独立客户端 ID、授权事务和回调，例如 `https://120.24.223.65/example/auth/lineweb-api/callback`。
 
-1. 只申请所需 scope，例如 `drive:read` 获取本人文件列表，`content:read` 获取站点内容，`health:write` 上报本人屏幕时间。需要写权限或管理能力时核对账号本身的权限。
+1. 只申请所需 scope，例如 `content:read` 获取站点内容，`health:write` 上报本人屏幕时间。需要写权限或管理能力时核对账号本身的权限。
 2. 浏览器访问 LineWeb `/authorize`，传 `client_id`、`redirect_uri`、`scope`、`state`、`code_challenge`、`code_challenge_method=S256`。应用回调验证 `state`，将授权码、`grant_type=authorization_code`、`client_id`、`redirect_uri`、`code_verifier` 提交至 `POST /api/oauth/token`，机密客户端还须提供 `client_secret`。请求可用表单编码。
-3. 用返回的 `access_token` 请求 **LineWeb 来源下** 的业务接口，例如 `GET https://120.24.223.65/api/drive/files`，请求头为 `Authorization: Bearer <access_token>`。具体可达端点由 scope、账号权限和端点白名单共同决定。OIDC 的 ID Token 和 UserInfo 访问令牌仅用于登录流程。
+3. 用返回的 `access_token` 请求 **LineWeb 来源下** 的业务接口，例如 `GET https://120.24.223.65/api/posts`，请求头为 `Authorization: Bearer <access_token>`。具体可达端点由 scope、账号权限和端点白名单共同决定。OIDC 的 ID Token 和 UserInfo 访问令牌仅用于登录流程。
 4. 访问令牌有效 1 小时，刷新令牌默认 30 天。用 `POST /api/oauth/token` 和 `grant_type=refresh_token` 续期，发送 `client_id`、`refresh_token` 及机密客户端的密钥。每条授权串行刷新并原子保存新令牌，重复使用旧刷新令牌会吊销整条授权。收到 401 时尝试受控刷新，失败后引导重新授权。收到 403 时检查 scope 和资源权限。用户可在个人资料页撤销授权，应用也可调用 `POST /api/oauth/revoke` 撤销刷新令牌。
 
 各业务 API 的授权范围以 [业务 OAuth 接入指南](./app-auth-api.md) · [端点权限表源码](../server/src/lib/appScopes.ts) 为准。
