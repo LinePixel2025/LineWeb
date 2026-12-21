@@ -43,7 +43,7 @@ LineWeb 是个人内容与工具站点：React 19 SPA、Express 4 API、Prisma 6
 - ECS `120.24.223.65` 由 Caddy 在 `443` 提供统一 HTTPS。
 - LineWeb 入口：`https://120.24.223.65/`。
 - 容器：`lineweb-server-1`（宿主 `127.0.0.1:18780 → 容器 3001`）与 `lineweb-postgres`。
-- 网关路径：`/center/` Aurora Center、`/classmessage/` 班级留言、`/zhiyou/` 知游、`/mcsm/` MCSManager、`/frp/` FRP、`/servermaster/` ServerMaster、`/panel/` 1Panel。
+- 网关路径：`/center/` Aurora Center、`/classmessage/` 班级留言、`/mcsm/` MCSManager、`/frp/` FRP、`/servermaster/` ServerMaster、`/panel/` 1Panel。
 - 当前拓扑见 `docs/ecs-https/README.md`，新服务注册见 `docs/ecs-https/new-service-routes.md`。
 
 每次部署 ECS 网关前必须同步线上核心文件：

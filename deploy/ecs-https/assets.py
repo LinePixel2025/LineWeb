@@ -27,7 +27,6 @@ def port(name, default):
 LINEWEB = port("ECS_LINEWEB_PORT", 18780)
 CENTER = port("ECS_CENTER_PORT", 18787)
 CLASSMESSAGE = port("ECS_CLASSMESSAGE_PORT", 18788)
-ZHIYOU = port("ECS_ZHIYOU_PORT", 18789)
 PANEL = port("ECS_PANEL_PORT", 18790)
 SERVERMASTER = port("ECS_SERVERMASTER_PORT", 18700)
 
@@ -87,23 +86,6 @@ def get_asset(path):
         body, mime, _ = upstream(CLASSMESSAGE, asset)
         body = mount_paths(body, b"/classmessage", rb"api/|style\.css|reply(?:\.js|\.html|\?|[\x22\x27])")
         return body, mime, {}
-    if path.startswith("/zhiyou/"):
-        asset = path.removeprefix("/zhiyou")
-        if not re.fullmatch(r"/" + rf"(?:{ASSET_NAME})?/?", asset):
-            raise FileNotFoundError(path)
-        body, mime, headers = upstream(ZHIYOU, asset)
-        if mime == "text/html":
-            body = mount_paths(body, b"/zhiyou", rb"assets/|favicon\.svg")
-        elif re.fullmatch(r"/assets/index-[\w-]+\.js", asset):
-            routers = re.findall(rb"function (\w+)\(\{basename:\w+,children:\w+,useTransitions:", body)
-            if len(routers) != 1:
-                raise ValueError("Could not identify the Zhiyou browser router")
-            entry = rb"(\.jsx\(" + routers[0] + rb",\{)(children:)"
-            body, count = re.subn(entry, rb'\1basename:"/zhiyou",\2', body)
-            if count != 1:
-                raise ValueError("Could not configure the Zhiyou browser router")
-            body = mount_paths(body, b"/zhiyou", rb"api(?:/|\$|[\x22\x27])")
-        return body, mime, headers
     if path.startswith("/panel/"):
         asset = path.removeprefix("/panel") or "/lineweb_panel"
         if asset == "/":

@@ -74,22 +74,9 @@ handle /frp/* {
 	}
 }
 
-redir /zhiyou /zhiyou/ 308
-handle /zhiyou/* {
-	@zhiyouDirect {
-		path /zhiyou/api/* /zhiyou/favicon.svg /zhiyou/assets/*
-		not path_regexp zhiyouBundle ^/zhiyou/assets/index-[\w-]+\.js$
-	}
-	handle @zhiyouDirect {
-		uri strip_prefix /zhiyou
-		reverse_proxy 127.0.0.1:18789 {
-			header_down Set-Cookie "(?i);\s*Path=/([;]|$)" "; Path=/zhiyou/${1}"
-			flush_interval -1
-		}
-	}
-	handle {
-		reverse_proxy 127.0.0.1:17411
-	}
+@retiredService path /zhiyou /zhiyou/*
+handle @retiredService {
+	respond 410
 }
 
 redir /panel /panel/ 308

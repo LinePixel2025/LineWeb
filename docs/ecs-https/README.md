@@ -11,7 +11,6 @@ ECS 上面向浏览器的服务统一到 `https://120.24.223.65`，通过路径�
 | LineWeb | `https://120.24.223.65/` | `127.0.0.1:18780` | `8780` 返回 `308`，保留路径 |
 | Aurora Center | `https://120.24.223.65/center/` | `127.0.0.1:18787` | `8787` 返回 `308` 到 `/center/...` |
 | 班级留言 | `https://120.24.223.65/classmessage/` | `127.0.0.1:18788` | `8788` 返回 `308` 到 `/classmessage/...` |
-| 知游 | `https://120.24.223.65/zhiyou/` | `127.0.0.1:18789` | 无独立旧端口，已恢复运行 |
 | MCSManager | `https://120.24.223.65/mcsm/` | ECS 上 frpc 访问者 `17433`、`17444` → 隧道另一端 | 原已通过 HTTPS 路径访问 |
 | FRP 管理 | `https://120.24.223.65/frp/` | `17400`、`17410` | 保留 FRP 登录鉴权与账号页 |
 | ServerMaster | `https://120.24.223.65/servermaster/` | `127.0.0.1:18700` | `8700` 返回 `308` 到 `/servermaster/...` |
@@ -96,7 +95,6 @@ powershell -ExecutionPolicy Bypass -File .\deploy\ecs-https\deploy.ps1 -AllowCor
 - [FRP 与 FRP 管理面板](./frp.md)
 - [班级留言 ClassMessage](./classmessage.md)
 - [MCSManager](./mcsm.md)
-- [知游 Zhiyou](./zhiyou.md)
 - [ServerMaster](./servermaster.md)
 - [1Panel](./1panel.md)
 - [RustDesk 原生协议服务](./rustdesk.md)
@@ -131,7 +129,7 @@ curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' https://120.24.223.65/
 
 ECS 上保留了本次迁移前的配置备份：
 
-- `/root/ecs-https-port-backup-20261219-134604`：迁移前的 Compose、ServerMaster 环境文件、1Panel 数据库备份与知游环境文件
+- `/root/ecs-https-port-backup-20261219-134604`：迁移前的 Compose、ServerMaster 环境文件、1Panel 数据库备份
 - `/root/lineweb-https-backup.*`：每次部署前的 Caddy 配置与网关适配文件
 
 `install.sh` 会先验证新 Caddy 配置，再替换正式文件。新进程启动或健康检查失败时，脚本会自动恢复上一份 Caddy 配置与适配文件。后端端口迁移的恢复步骤写在各个服务文档中。

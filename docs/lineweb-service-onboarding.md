@@ -26,7 +26,7 @@
 | OIDC 签发方 `OIDC_ISSUER` | `http://localhost:5173/oidc` | `https://120.24.223.65/oidc` |
 | OIDC 回调 `OIDC_CALLBACK` | `http://localhost:4100/example/auth/lineweb/callback` | `https://120.24.223.65/example/auth/lineweb/callback` |
 
-示例中的服务名、`/example/` 和 `18842` 均可替换。一级路径使用小写字母、数字和短横线。与网关维护者核对已同步的线上规则和服务目录，避开既有服务 `/center/`、`/classmessage/`、`/zhiyou/`、`/mcsm/`、`/frp/`、`/servermaster/`、`/panel/`、`/memoflow/`、`/docs/`，以及 `/api/`、`/ws/`、`/assets/`、`/admin/`、`/ecs-portal/`、`/oidc/`、`/sso`、`/authorize`、`/oauth/` 等平台路径。后端可从 `18842`–`18899` 选一个实际空闲的端口。旧端口 `8700/8780/8787/8788/18080` 已用于 HTTPS 跳转。
+示例中的服务名、`/example/` 和 `18842` 均可替换。一级路径使用小写字母、数字和短横线。与网关维护者核对已同步的线上规则和服务目录，避开既有服务 `/center/`、`/classmessage/`、`/mcsm/`、`/frp/`、`/servermaster/`、`/panel/`、`/memoflow/`、`/docs/`，以及 `/api/`、`/ws/`、`/assets/`、`/admin/`、`/ecs-portal/`、`/oidc/`、`/sso`、`/authorize`、`/oauth/` 等平台路径。后端可从 `18842`–`18899` 选一个实际空闲的端口。旧端口 `8700/8780/8787/8788/18080` 已用于 HTTPS 跳转。
 
 ## 3. 让应用支持子路径
 

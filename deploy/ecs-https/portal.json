@@ -18,15 +18,6 @@
     "sidebar": true
   },
   {
-    "name": "知游",
-    "path": "/zhiyou/",
-    "icon": "知",
-    "accent": "violet",
-    "group": "站点与工具",
-    "description": "AI 个性化学习与知识工坊",
-    "sidebar": true
-  },
-  {
     "name": "Aurora Center",
     "path": "/center/",
     "icon": "A",

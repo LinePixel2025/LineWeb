@@ -10,7 +10,6 @@
 /                  LineWeb
 /center/           Aurora Center
 /classmessage/     班级留言
-/zhiyou/           知游
 /mcsm/             MCSManager
 /frp/              FRP 管理
 /servermaster/     ServerMaster
@@ -18,7 +17,7 @@
 /ecs-portal/       LineWeb 网关内部脚本
 ```
 
-后端端口建议使用 `18800`–`18899` 中未占用的端口。目前私有端口为 `18700`、`18780`、`18787`、`18788`、`18789`、`18790`，`17400`–`17444` 是现有内部管理进程端口。不要重新占用 `8700`、`8780`、`8787`、`8788`、`18080`，这些端口由 Caddy 用来做 HTTPS 跳转。
+后端端口建议使用 `18800`–`18899` 中未占用的端口。目前私有端口为 `18700`、`18780`、`18787`、`18788`、`18790`，`17400`–`17444` 是现有内部管理进程端口。不要重新占用 `8700`、`8780`、`8787`、`8788`、`18080`，这些端口由 Caddy 用来做 HTTPS 跳转。
 
 原生服务只绑定回环地址。Docker Compose 示例：
 
@@ -85,11 +84,11 @@ reverse_proxy 127.0.0.1:18800 {
 header_down Set-Cookie "(?i);\s*Path=/([;]|$)" "; Path=/example/${1}"
 ```
 
-启用后，用退出登录或真实登录响应确认 `Set-Cookie` 已变为 `Path=/example/`。Cookie 名称也应避免与 LineWeb、知游、1Panel、ServerMaster 冲突。登录 Cookie 应保留 `HttpOnly`、`Secure` 与合适的 `SameSite`。
+启用后，用退出登录或真实登录响应确认 `Set-Cookie` 已变为 `Path=/example/`。Cookie 名称也应避免与 LineWeb、1Panel、ServerMaster 冲突。登录 Cookie 应保留 `HttpOnly`、`Secure` 与合适的 `SameSite`。
 
 ### Origin 与 CSRF
 
-浏览器从 `https://120.24.223.65` 提交表单时，`Origin` 是 `https://120.24.223.65`，不会包含 `/example/`。如果应用有可信 Origin 白名单，将 `https://120.24.223.65` 加入白名单。知游的 `FRONTEND_ORIGINS` 与 `COOKIE_SECURE` 就是本次迁移中需要同步修改的实例。
+浏览器从 `https://120.24.223.65` 提交表单时，`Origin` 是 `https://120.24.223.65`，不会包含 `/example/`。如果应用有可信 Origin 白名单，将 `https://120.24.223.65` 加入白名单。
 
 ## 4. 处理只支持根路径的应用
 
